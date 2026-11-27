@@ -5,6 +5,7 @@
 #
 #   subtree.sh pull <tag>        upstream's release <tag> (v1.1770.0, say), merged in, squashed
 #   subtree.sh commit <message>  the changes under subtree/ alone, as one commit
+#   subtree.sh check-committed   fails while subtree/ has changes not committed
 #   subtree.sh push [branch]     the subtree's history, split out, to the fork's [branch]
 #   subtree.sh upstream-branch <branch> [--dry-run]
 #                                the upstream contributions alone (docs/adr/0001), cherry-picked
@@ -49,6 +50,18 @@ case "$command" in
     # upstream pull requests. The rest of the repository is git:commit's.
     git add -A -- "$PREFIX"
     git commit -m "$message" -- "$PREFIX"
+    ;;
+
+  check-committed)
+    # The repository's own commit (git:commit) stages everything: the subtree's changes would go
+    # in with a message in this repository's style, not upstream's (docs/adr/0002).
+    if [ -n "$(git status --porcelain -- "$PREFIX")" ]; then
+      echo "The Hypothesis client's subtree has changes not committed:" >&2
+      git status --short -- "$PREFIX" >&2
+      echo "Commit them on their own, with a message in upstream's style, first:" >&2
+      echo "  nx run hypothesis-client:commit \"<message>\"" >&2
+      exit 1
+    fi
     ;;
 
   push)
@@ -126,7 +139,7 @@ case "$command" in
     ;;
 
   *)
-    echo "Usage: subtree.sh pull <tag> | commit <message> | push [branch] | upstream-branch <branch> [--dry-run]" >&2
+    echo "Usage: subtree.sh pull <tag> | commit <message> | check-committed | push [branch] | upstream-branch <branch> [--dry-run]" >&2
     exit 1
     ;;
 esac

@@ -114,10 +114,18 @@
       }
     },
     "commit": {
-      "//": "Commits the changes under subtree/ alone, with git:commit's message, before git:commit commits the rest (its dependsOn). Usage: nx run hypothesis-client:commit \"message\".",
+      "//": "Commits the changes under subtree/ alone, as one commit, with a message in upstream's style (docs/adr/0002). Usage: nx run hypothesis-client:commit \"message\". git:commit never makes it: it refuses while there are any (check-committed).",
       "executor": "nx:run-commands",
       "options": {
         "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh commit {args._}",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "check-committed": {
+      "//": "Fails while subtree/ has changes not committed, so git:commit (its dependsOn) can't take them in with a message in this repository's style (docs/adr/0002).",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh check-committed",
         "cwd": "{workspaceRoot}"
       }
     },

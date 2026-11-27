@@ -8,3 +8,8 @@ node_modules
 # upstream's formatting too. Scoped to Core so our own files (project.json,
 # CONTEXT.md, VENDORED.md, upstream.json) are still formatted.
 quartz/core
+
+# The Hypothesis client's subtree follows upstream's formatting, by upstream's own Prettier
+# configuration (packages/annotator/hypothesis-client/docs/adr/0002). The project around it
+# (project.json, scripts/, docs/) is ours, and still formatted.
+packages/annotator/hypothesis-client/subtree
