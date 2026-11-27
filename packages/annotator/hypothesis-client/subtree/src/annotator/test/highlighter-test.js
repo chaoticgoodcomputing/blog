@@ -903,6 +903,112 @@ describe('annotator/highlighter', () => {
     });
   });
 
+  describe('in shadow DOM', () => {
+    let container;
+    let host;
+    let highlighter;
+    let stylesheet;
+
+    beforeEach(() => {
+      // The highlight stylesheet, as the boot script adds it to the document.
+      stylesheet = document.createElement('link');
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = '/build/styles/highlights.css?abc123';
+      document.head.append(stylesheet);
+
+      container = document.createElement('div');
+      host = document.createElement('div');
+      host.attachShadow({ mode: 'open' }).innerHTML =
+        '<p>One <b>two</b> three</p>';
+      container.append(host);
+      document.body.append(container);
+      highlighter = new Highlighter(container);
+    });
+
+    afterEach(() => {
+      container.remove();
+      stylesheet.remove();
+    });
+
+    function highlightText(text) {
+      const range = new Range();
+      range.selectNodeContents(
+        [...host.shadowRoot.querySelectorAll('p, b')].find(
+          el => el.textContent === text,
+        ),
+      );
+      return highlighter.highlightRange(range);
+    }
+
+    function shadowStylesheets() {
+      return [
+        ...host.shadowRoot.querySelectorAll('link[rel="stylesheet"]'),
+      ].map(link => link.href);
+    }
+
+    it('adds the highlight stylesheet to a shadow root it highlights in, once', () => {
+      highlightText('two');
+      highlightText('One two three');
+
+      assert.deepEqual(shadowStylesheets(), [stylesheet.href]);
+    });
+
+    it('does not add a stylesheet to a shadow root it does not highlight in', () => {
+      const range = new Range();
+      container.prepend('Outside');
+      range.selectNodeContents(container.firstChild);
+
+      highlighter.highlightRange(range);
+
+      assert.deepEqual(shadowStylesheets(), []);
+    });
+
+    it('shows and hides highlights in shadow roots', () => {
+      highlightText('two');
+
+      highlighter.setHighlightsVisible(true);
+      assert.isTrue(host.classList.contains('hypothesis-highlights-always-on'));
+
+      highlighter.setHighlightsVisible(false);
+      assert.isFalse(
+        host.classList.contains('hypothesis-highlights-always-on'),
+      );
+    });
+
+    it('shows highlights added to a shadow root while highlights are visible', () => {
+      highlighter.setHighlightsVisible(true);
+
+      highlightText('two');
+
+      assert.isTrue(host.classList.contains('hypothesis-highlights-always-on'));
+    });
+
+    it('removes all highlights in shadow roots', () => {
+      highlightText('two');
+
+      highlighter.removeAllHighlights();
+
+      assert.equal(
+        host.shadowRoot.querySelectorAll('hypothesis-highlight').length,
+        0,
+      );
+      assert.equal(host.shadowRoot.textContent, 'One two three');
+    });
+
+    it('returns the visible highlights in shadow roots at a point', () => {
+      const [highlight] = highlightText('two');
+      const rect = highlight.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+
+      highlighter.setHighlightsVisible(true);
+      assert.deepEqual(highlighter.getHighlightsFromPoint(x, y), [highlight]);
+
+      highlighter.setHighlightsVisible(false);
+      assert.deepEqual(highlighter.getHighlightsFromPoint(x, y), []);
+    });
+  });
+
   describe('getBoundingClientRect', () => {
     it('returns the bounding box of all the highlight client rectangles', () => {
       const rects = [

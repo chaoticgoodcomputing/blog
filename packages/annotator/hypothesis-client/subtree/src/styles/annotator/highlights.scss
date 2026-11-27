@@ -172,7 +172,9 @@
 }
 
 // Apply styling using `--highlight-` values when highlights are visible
-// The `.hypothesis-highlights-always-on` class is managed by `highlighter`
+// The `.hypothesis-highlights-always-on` class is managed by `highlighter`.
+// Text highlights in a shadow root are styled by this stylesheet added to the
+// shadow root, with the class on its host, which the `:host()` selectors match.
 .hypothesis-highlights-always-on .hypothesis-svg-highlight {
   fill: var(--highlight-color);
 
@@ -185,7 +187,8 @@
   }
 }
 
-.hypothesis-highlights-always-on .hypothesis-highlight {
+.hypothesis-highlights-always-on .hypothesis-highlight,
+:host(.hypothesis-highlights-always-on) .hypothesis-highlight {
   // Set the background for highlights. The highlight colors currently work
   // well for pages with light backgrounds, but can impair readability if the
   // page has dark background / light text. We could override the color as well,
@@ -229,6 +232,8 @@
 // Apply focused-highlight styling
 
 .hypothesis-highlights-always-on
+  .hypothesis-highlight.hypothesis-highlight-focused,
+:host(.hypothesis-highlights-always-on)
   .hypothesis-highlight.hypothesis-highlight-focused {
   // When an annotation card is hovered in the sidebar, the corresponding
   // highlights are shown with a "focused" color.
