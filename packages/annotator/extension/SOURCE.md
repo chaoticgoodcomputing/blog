@@ -14,6 +14,7 @@ commit the archive holds, built with upstream's own yarn and lockfile. PDF.js 2.
 With Node 22 and pnpm 11, from the repository's root (the archive keeps its layout):
 
 ```sh
+git init  # the build reads the version name with `git describe`; the archive has no history
 pnpm install --filter @chaoticgoodcomputing/annotator-extension...
 (cd packages/annotator/hypothesis-client/client && corepack yarn install --immutable && corepack yarn build)
 cd packages/annotator/extension
