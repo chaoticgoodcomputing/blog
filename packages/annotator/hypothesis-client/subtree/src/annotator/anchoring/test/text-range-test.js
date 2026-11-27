@@ -468,4 +468,101 @@ describe('annotator/anchoring/text-range', () => {
       });
     });
   });
+  describe('in shadow DOM', () => {
+    let container;
+    let host;
+
+    // Text of `container` in the flat tree: "Before shadow text, slotted. After".
+    beforeEach(() => {
+      container = document.createElement('div');
+      host = document.createElement('div');
+      host.innerHTML = '<span>slotted</span>';
+      host.attachShadow({ mode: 'open' }).innerHTML =
+        '<p>shadow <b>text</b>, <slot></slot>.</p>';
+      container.append('Before ', host, ' After');
+      document.body.append(container);
+    });
+
+    afterEach(() => {
+      container.remove();
+    });
+
+    const flatText = 'Before shadow text, slotted. After';
+
+    function shadowTextNode(text) {
+      const iter = document.createNodeIterator(
+        host.shadowRoot,
+        NodeFilter.SHOW_TEXT,
+      );
+      let node;
+      while ((node = iter.nextNode())) {
+        if (node.data === text) {
+          return node;
+        }
+      }
+      throw new Error(`No shadow text node "${text}"`);
+    }
+
+    it('computes a position relative to an element outside the shadow root', () => {
+      const pos = TextPosition.fromPoint(shadowTextNode('text'), 1);
+
+      const relativePos = pos.relativeTo(container);
+
+      assert.equal(relativePos.element, container);
+      assert.equal(relativePos.offset, flatText.indexOf('text') + 1);
+    });
+
+    it('computes a position for slotted content relative to an outer element', () => {
+      const slotted = host.querySelector('span').firstChild;
+
+      const relativePos = TextPosition.fromPoint(slotted, 0).relativeTo(
+        container,
+      );
+
+      assert.equal(relativePos.offset, flatText.indexOf('slotted'));
+    });
+
+    it('computes a position from a point in a shadow root', () => {
+      const pos = TextPosition.fromPoint(host.shadowRoot, 1);
+
+      assert.equal(pos.element, host);
+      assert.equal(pos.offset, 'shadow text, slotted.'.length);
+      assert.equal(
+        pos.relativeTo(container).offset,
+        flatText.indexOf(' After'),
+      );
+    });
+
+    it('resolves a position to a text node in a shadow root', () => {
+      const pos = new TextPosition(container, flatText.indexOf('text'));
+
+      const { node, offset } = pos.resolve();
+
+      assert.equal(node, shadowTextNode('text'));
+      assert.equal(offset, 0);
+    });
+
+    it('resolves a position to slotted content', () => {
+      const pos = new TextPosition(container, flatText.indexOf('lotted'));
+
+      const { node, offset } = pos.resolve();
+
+      assert.equal(node, host.querySelector('span').firstChild);
+      assert.equal(offset, 1);
+    });
+
+    it('converts a range in a shadow root to offsets in an outer element and back', () => {
+      const range = new Range();
+      range.setStart(shadowTextNode('shadow '), 0);
+      range.setEnd(shadowTextNode('text'), 4);
+
+      const textRange = TextRange.fromRange(range).relativeTo(container);
+
+      assert.equal(textRange.start.offset, flatText.indexOf('shadow'));
+      assert.equal(textRange.end.offset, flatText.indexOf(', slotted'));
+
+      const resolved = textRange.toRange();
+      assert.equal(resolved.toString(), 'shadow text');
+    });
+  });
 });

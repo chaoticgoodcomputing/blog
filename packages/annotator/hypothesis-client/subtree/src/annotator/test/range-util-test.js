@@ -301,6 +301,111 @@ describe('annotator/range-util', () => {
     });
   });
 
+  describe('selections in shadow DOM', () => {
+    let host;
+    let text;
+
+    beforeEach(() => {
+      host = document.createElement('div');
+      host.attachShadow({ mode: 'open' }).innerHTML = '<p>shadow text</p>';
+      text = host.shadowRoot.querySelector('p').firstChild;
+      document.body.append(host);
+    });
+
+    afterEach(() => {
+      host.remove();
+    });
+
+    /**
+     * Create a fake selection of `text` in the shadow root, as a browser
+     * which only exposes it through `getComposedRanges` (eg. Safari) reports
+     * it: `getRangeAt` and the anchor and focus are retargeted to the host.
+     */
+    function createRetargetedSelection({
+      start,
+      end,
+      direction = 'forward',
+      legacyGetComposedRanges = false,
+    }) {
+      const hostRange = new Range();
+      hostRange.selectNode(host);
+      const hostIndex = [...host.parentNode.childNodes].indexOf(host);
+      const composedRange = new StaticRange({
+        startContainer: text,
+        startOffset: start,
+        endContainer: text,
+        endOffset: end,
+      });
+      const getComposedRanges = (...args) => {
+        const shadowRoots = legacyGetComposedRanges
+          ? args
+          : (args[0]?.shadowRoots ?? []);
+        if (legacyGetComposedRanges && !(args[0] instanceof ShadowRoot)) {
+          throw new TypeError('Not a ShadowRoot');
+        }
+        return shadowRoots.includes(host.shadowRoot)
+          ? [composedRange]
+          : [hostRange];
+      };
+      return {
+        anchorNode: host.parentNode,
+        anchorOffset: hostIndex,
+        focusNode: host.parentNode,
+        focusOffset: hostIndex,
+        direction,
+        rangeCount: 1,
+        getRangeAt: () => hostRange,
+        getComposedRanges,
+      };
+    }
+
+    it('returns the selected range in a shadow root', () => {
+      const selection = createRetargetedSelection({ start: 0, end: 6 });
+
+      const range = selectedRange(selection);
+
+      assert.equal(range.startContainer, text);
+      assert.equal(range.toString(), 'shadow');
+    });
+
+    it('returns `null` if the selection in a shadow root is collapsed', () => {
+      const selection = createRetargetedSelection({ start: 2, end: 2 });
+      assert.isNull(selectedRange(selection));
+    });
+
+    it('uses the older form of `getComposedRanges` if needed', () => {
+      const selection = createRetargetedSelection({
+        start: 0,
+        end: 6,
+        legacyGetComposedRanges: true,
+      });
+      assert.equal(selectedRange(selection).toString(), 'shadow');
+    });
+
+    it('returns the selected range if it is in a single shadow root', () => {
+      getSelection().setBaseAndExtent(text, 0, text, 6);
+      try {
+        assert.equal(selectedRange().toString(), 'shadow');
+      } finally {
+        getSelection().removeAllRanges();
+      }
+    });
+
+    [
+      { direction: 'forward', backwards: false },
+      { direction: 'backward', backwards: true },
+    ].forEach(({ direction, backwards }) => {
+      it('reports the direction of a selection in a shadow root', () => {
+        const selection = createRetargetedSelection({
+          start: 0,
+          end: 6,
+          direction,
+        });
+        assert.equal(isSelectionBackwards(selection), backwards);
+      });
+    });
+  });
+
   describe('isSelectionBackwards', () => {
     let container;
 

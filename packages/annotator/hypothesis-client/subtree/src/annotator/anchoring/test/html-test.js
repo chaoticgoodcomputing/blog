@@ -395,6 +395,107 @@ describe('HTML anchoring', () => {
     assert.equal(anchored.toString(), 'One\nTwo');
   });
 
+  describe('in shadow DOM', () => {
+    let host;
+
+    // A page whose content is rendered in a shadow root, as by a web
+    // component, with an unrendered copy of it left in the light DOM.
+    beforeEach(() => {
+      container.innerHTML = '<h1>Title</h1>';
+      host = document.createElement('blog-entry');
+      host.innerHTML = '<p>Prerendered copy, not shown.</p>';
+      host.attachShadow({ mode: 'open' }).innerHTML =
+        '<article><p>Your AI is a tangled ball of math.</p>' +
+        '<p>It runs on <em>sand</em>.</p></article>';
+      container.append(host);
+    });
+
+    function shadowRange(startText, startOffset, endText, endOffset) {
+      const nodes = textNodes(host.shadowRoot);
+      const find = text => nodes.find(node => node.data === text);
+      const range = new Range();
+      range.setStart(find(startText), startOffset);
+      range.setEnd(find(endText), endOffset);
+      return range;
+    }
+
+    [
+      {
+        description: 'text within a paragraph',
+        range: () =>
+          shadowRange(
+            'Your AI is a tangled ball of math.',
+            13,
+            'Your AI is a tangled ball of math.',
+            33,
+          ),
+        quote: 'tangled ball of math',
+      },
+      {
+        description: 'text at the start of the shadow root',
+        range: () =>
+          shadowRange(
+            'Your AI is a tangled ball of math.',
+            0,
+            'Your AI is a tangled ball of math.',
+            7,
+          ),
+        quote: 'Your AI',
+      },
+      {
+        description: 'text spanning elements',
+        range: () =>
+          shadowRange('Your AI is a tangled ball of math.', 26, 'sand', 4),
+        quote: 'of math.It runs on sand',
+      },
+    ].forEach(({ description, range: makeRange, quote }) => {
+      it(`describes and anchors ${description}`, async () => {
+        const range = makeRange();
+        assert.equal(range.toString(), quote);
+
+        const selectors = html.describe(container, range);
+
+        const positionSel = findByType(selectors, 'TextPositionSelector');
+        const quoteSel = findByType(selectors, 'TextQuoteSelector');
+        assert.ok(positionSel, 'position selector');
+        assert.ok(quoteSel, 'quote selector');
+        assert.equal(quoteSel.exact, quote);
+
+        for (const selector of selectors) {
+          const anchored = await html.anchor(container, [selector]);
+          assert.equal(anchored.toString(), quote, selector.type);
+        }
+      });
+    });
+
+    it('captures context from outside the shadow root', () => {
+      const range = shadowRange(
+        'Your AI is a tangled ball of math.',
+        0,
+        'Your AI is a tangled ball of math.',
+        7,
+      );
+
+      const quoteSel = findByType(
+        html.describe(container, range),
+        'TextQuoteSelector',
+      );
+
+      assert.equal(quoteSel.prefix, 'Title');
+      assert.equal(quoteSel.suffix, ' is a tangled ball of math.It ru');
+    });
+
+    it('does not anchor to the unrendered light DOM copy', async () => {
+      const anchored = await html
+        .anchor(container, [
+          { type: 'TextQuoteSelector', exact: 'Prerendered copy' },
+        ])
+        .catch(err => err);
+
+      assert.instanceOf(anchored, Error);
+    });
+  });
+
   describe('When anchoring fails', () => {
     const validQuoteSelector = {
       type: 'TextQuoteSelector',

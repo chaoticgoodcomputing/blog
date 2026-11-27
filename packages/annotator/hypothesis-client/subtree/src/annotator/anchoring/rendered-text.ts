@@ -1,3 +1,5 @@
+import { flatChildNodes } from '../util/flat-tree';
+
 /**
  * Replace `<br>` elements in `root` with text nodes containing a single
  * space, then return the resulting `textContent`.
@@ -44,9 +46,10 @@ type RenderedTextWithBrPositions = {
 };
 
 /**
- * Walk `root`'s DOM and produce its rendered text (with each `<br>`
+ * Walk `root`'s flat tree, which includes the content of open shadow roots
+ * (see `util/flat-tree`), and produce its rendered text (with each `<br>`
  * replaced by a space) along with the positions of those synthesized
- * spaces. The walk is in document order so `brPositionsInText` reflects
+ * spaces. The walk is in flat tree order so `brPositionsInText` reflects
  * each `<br>` exactly once at the offset where its space lives in `text`.
  */
 export function renderedTextOf(root: Element): RenderedTextWithBrPositions {
@@ -67,7 +70,7 @@ export function renderedTextOf(root: Element): RenderedTextWithBrPositions {
       text += ' ';
       return;
     }
-    for (const child of Array.from(node.childNodes)) {
+    for (const child of flatChildNodes(node)) {
       walk(child);
     }
   };

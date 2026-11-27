@@ -1,3 +1,4 @@
+import { isShadowRoot, openShadowRoots } from './util/flat-tree';
 import { nodeIsText } from './util/node';
 
 /**
@@ -23,14 +24,94 @@ function unionRanges(a: Range, b: Range): Range {
 }
 
 /**
+ * `Selection.getComposedRanges`, in both the current form, which takes an
+ * options object, and the older form, which takes shadow roots as arguments
+ * (eg. Safari 17).
+ */
+type GetComposedRanges = (
+  ...args: [{ shadowRoots: ShadowRoot[] }] | ShadowRoot[]
+) => StaticRange[];
+
+/**
+ * Return the selected range if it is within an open shadow root, or `null`
+ * otherwise.
+ *
+ * Browsers differ in what `Selection.getRangeAt` returns for a selection
+ * within a shadow root: some return the range within the shadow root, while
+ * others (eg. Safari) retarget it to the shadow host. `getComposedRanges`
+ * returns the range within the shadow root, when the shadow root is passed to
+ * it.
+ *
+ * A DOM Range cannot span more than one tree, so a selection which crosses a
+ * shadow root boundary is not returned.
+ */
+function selectedRangeInShadowRoot(selection: Selection): Range | null {
+  const getComposedRanges = (
+    selection as Selection & { getComposedRanges?: GetComposedRanges }
+  ).getComposedRanges;
+  if (typeof getComposedRanges !== 'function') {
+    return null;
+  }
+
+  const document_ = selection.anchorNode?.ownerDocument ?? document;
+  const shadowRoots = openShadowRoots(document_);
+  if (shadowRoots.length === 0) {
+    return null;
+  }
+
+  let staticRanges: StaticRange[];
+  try {
+    staticRanges = getComposedRanges.call(selection, { shadowRoots });
+  } catch (err) {
+    if (!(err instanceof TypeError)) {
+      throw err;
+    }
+    staticRanges = getComposedRanges.call(selection, ...shadowRoots);
+  }
+  if (staticRanges.length === 0) {
+    return null;
+  }
+
+  const root = staticRanges[0].startContainer.getRootNode();
+  if (!isShadowRoot(root)) {
+    return null;
+  }
+
+  let range: Range | null = null;
+  for (const staticRange of staticRanges) {
+    if (
+      staticRange.startContainer.getRootNode() !== root ||
+      staticRange.endContainer.getRootNode() !== root
+    ) {
+      return null;
+    }
+    const domRange = new Range();
+    domRange.setStart(staticRange.startContainer, staticRange.startOffset);
+    domRange.setEnd(staticRange.endContainer, staticRange.endOffset);
+
+    // As in `selectedRange`, Firefox may report more than one range.
+    range = range ? unionRanges(range, domRange) : domRange;
+  }
+  return range;
+}
+
+/**
  * Return the currently selected {@link Range} or `null` if there is no
  * selection.
+ *
+ * A selection within an open shadow root is returned as a range within the
+ * shadow root.
  */
 export function selectedRange(
   selection: Selection | null = document.getSelection(),
 ): Range | null {
   if (!selection || selection.rangeCount === 0) {
     return null;
+  }
+
+  const shadowRange = selectedRangeInShadowRoot(selection);
+  if (shadowRange) {
+    return shadowRange.collapsed ? null : shadowRange;
   }
 
   let range = selection.getRangeAt(0);
@@ -56,6 +137,16 @@ export function selectedRange(
  * in document order.
  */
 export function isSelectionBackwards(selection: Selection) {
+  // In a shadow root, the anchor and focus may be retargeted to the shadow
+  // host, so use the selection's direction, where the browser reports it.
+  const direction = (selection as Selection & { direction?: string }).direction;
+  if (direction === 'forward' || direction === 'backward') {
+    const range = selectedRange(selection);
+    if (range && isShadowRoot(range.startContainer.getRootNode())) {
+      return direction === 'backward';
+    }
+  }
+
   if (selection.focusNode === selection.anchorNode) {
     return selection.focusOffset < selection.anchorOffset;
   }

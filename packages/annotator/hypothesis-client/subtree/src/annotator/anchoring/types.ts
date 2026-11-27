@@ -13,6 +13,7 @@ import type {
   TextPositionSelector,
   TextQuoteSelector,
 } from '../../types/api';
+import { flatTextContent } from '../util/flat-tree';
 import { matchQuote } from './match-quote';
 import {
   renderedOffsetToRaw,
@@ -154,6 +155,31 @@ export type TextQuoteAnchorContext = {
 /**
  * Converts between `TextQuoteSelector` selectors and `Range` objects.
  */
+/**
+ * Return the rendered text between the `start`th and `end`th characters of
+ * `root`, whose text is `rawText`.
+ *
+ * If the text spans more than one shadow tree, which a DOM Range cannot, the
+ * raw text is returned instead.
+ */
+function renderedTextBetween(
+  root: Element,
+  rawText: string,
+  start: number,
+  end: number,
+): string {
+  try {
+    return renderedTextFromRange(
+      TextRange.fromOffsets(root, start, end).toRange(),
+    );
+  } catch (err) {
+    if (err instanceof RangeError) {
+      return rawText.slice(start, end);
+    }
+    throw err;
+  }
+}
+
 export class TextQuoteAnchor {
   root: Element;
   exact: string;
@@ -182,7 +208,7 @@ export class TextQuoteAnchor {
     // selections spanning a line break aren't run-together as "foobar"
     // for `<p>foo<br>bar</p>`. Prefix and suffix go through the same
     // substitution so the three fields are consistent.
-    const rawText = root.textContent ?? '';
+    const rawText = flatTextContent(root);
     const textRange = TextRange.fromRange(range).relativeTo(root);
     const rawStart = textRange.start.offset;
     const rawEnd = textRange.end.offset;
@@ -199,18 +225,18 @@ export class TextQuoteAnchor {
     const contextLen = 32;
 
     const exact = renderedTextFromRange(range);
-    const prefixRange = TextRange.fromOffsets(
+    const prefix = renderedTextBetween(
       root,
+      rawText,
       Math.max(0, rawStart - contextLen),
       rawStart,
-    ).toRange();
-    const prefix = renderedTextFromRange(prefixRange);
-    const suffixRange = TextRange.fromOffsets(
+    );
+    const suffix = renderedTextBetween(
       root,
+      rawText,
       rawEnd,
       Math.min(rawText.length, rawEnd + contextLen),
-    ).toRange();
-    const suffix = renderedTextFromRange(suffixRange);
+    );
 
     return new TextQuoteAnchor(root, exact, { prefix, suffix });
   }

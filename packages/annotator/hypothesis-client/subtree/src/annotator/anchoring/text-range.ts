@@ -1,4 +1,18 @@
+import {
+  flatChildNodes,
+  flatContains,
+  flatParentElement,
+  flatParentNode,
+  flatTextContent,
+  flatTextNodes,
+  hasShadowTree,
+  isShadowRoot,
+} from '../util/flat-tree';
 import { trimRange } from './trim-range';
+
+// Text offsets in this module are offsets into the text of an element in the
+// flat tree, which includes text in open shadow roots (see `util/flat-tree`).
+// For an element that contains no shadow roots, this is its `textContent`.
 
 /**
  * Return the combined length of text nodes contained in `node`.
@@ -10,7 +24,7 @@ function nodeTextLength(node: Node): number {
       // nb. `textContent` excludes text in comments and processing instructions
       // when called on a parent element, so we don't need to subtract that here.
 
-      return node.textContent?.length ?? 0;
+      return flatTextContent(node).length;
     default:
       return 0;
   }
@@ -20,13 +34,98 @@ function nodeTextLength(node: Node): number {
  * Return the total length of the text of all previous siblings of `node`.
  */
 function previousSiblingsTextLength(node: Node): number {
-  let sibling = node.previousSibling;
+  const parent = flatParentNode(node);
+  if (!parent) {
+    let sibling = node.previousSibling;
+    let length = 0;
+    while (sibling) {
+      length += nodeTextLength(sibling);
+      sibling = sibling.previousSibling;
+    }
+    return length;
+  }
+
   let length = 0;
-  while (sibling) {
+  for (const sibling of flatChildNodes(parent)) {
+    if (sibling === node) {
+      break;
+    }
     length += nodeTextLength(sibling);
-    sibling = sibling.previousSibling;
   }
   return length;
+}
+
+/**
+ * Return the text nodes in `element`, in flat tree order.
+ */
+function textNodesIn(element: Element): Iterable<Text> {
+  if (hasShadowTree(element)) {
+    return flatTextNodes(element);
+  }
+  const nodeIter = element.ownerDocument.createNodeIterator(
+    element,
+    NodeFilter.SHOW_TEXT,
+  );
+  return {
+    *[Symbol.iterator]() {
+      let node;
+      while ((node = nodeIter.nextNode() as Text | null)) {
+        yield node;
+      }
+    },
+  };
+}
+
+/**
+ * Return the nearest text node before or after `element` in the flat tree,
+ * which is not within `element`.
+ */
+function adjacentTextNode(element: Element, forwards: boolean): Text | null {
+  const root = element.getRootNode();
+
+  if (!isShadowRoot(root) && !hasShadowTree(root)) {
+    const tw = element.ownerDocument.createTreeWalker(
+      root,
+      NodeFilter.SHOW_TEXT,
+    );
+    tw.currentNode = element;
+    return forwards
+      ? (tw.nextNode() as Text | null)
+      : (tw.previousNode() as Text | null);
+  }
+
+  // Walk the whole flat tree containing `element`, in order.
+  let top: Node = element;
+  for (let parent = flatParentNode(top); parent; parent = flatParentNode(top)) {
+    top = parent;
+  }
+
+  let previous = null as Text | null;
+  let passed = false;
+  let found = null as Text | null;
+  const visit = (node: Node): boolean => {
+    if (node === element) {
+      passed = true;
+      return !forwards;
+    }
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (passed) {
+        found = node as Text;
+        return true;
+      }
+      previous = node as Text;
+      return false;
+    }
+    for (const child of flatChildNodes(node)) {
+      if (visit(child)) {
+        return true;
+      }
+    }
+    return false;
+  };
+  visit(top);
+
+  return forwards ? found : passed ? previous : null;
 }
 
 /**
@@ -42,13 +141,11 @@ function resolveOffsets(
   ...offsets: number[]
 ): Array<{ node: Text; offset: number }> {
   let nextOffset = offsets.shift();
-  const nodeIter = element.ownerDocument.createNodeIterator(
-    element,
-    NodeFilter.SHOW_TEXT,
-  );
+  const nodeIter = textNodesIn(element)[Symbol.iterator]();
+  const nextNode = () => nodeIter.next().value ?? null;
   const results = [];
 
-  let currentNode = nodeIter.nextNode() as Text | null;
+  let currentNode: Text | null = nextNode();
   let textNode;
   let length = 0;
 
@@ -60,7 +157,7 @@ function resolveOffsets(
       results.push({ node: textNode, offset: nextOffset - length });
       nextOffset = offsets.shift();
     } else {
-      currentNode = nodeIter.nextNode() as Text | null;
+      currentNode = nextNode();
       length += textNode.data.length;
     }
   }
@@ -116,7 +213,7 @@ export class TextPosition {
    * @param parent - Ancestor of `this.element`
    */
   relativeTo(parent: Element): TextPosition {
-    if (!parent.contains(this.element)) {
+    if (!flatContains(parent, this.element)) {
       throw new Error('Parent is not an ancestor of current element');
     }
 
@@ -124,7 +221,7 @@ export class TextPosition {
     let offset = this.offset;
     while (el !== parent) {
       offset += previousSiblingsTextLength(el);
-      el = el.parentElement!;
+      el = flatParentElement(el)!;
     }
 
     return new TextPosition(el, offset);
@@ -155,15 +252,8 @@ export class TextPosition {
       return resolveOffsets(this.element, this.offset)[0];
     } catch (err) {
       if (this.offset === 0 && options.direction !== undefined) {
-        const tw = document.createTreeWalker(
-          this.element.getRootNode(),
-          NodeFilter.SHOW_TEXT,
-        );
-        tw.currentNode = this.element;
         const forwards = options.direction === ResolveDirection.FORWARDS;
-        const text = forwards
-          ? (tw.nextNode() as Text | null)
-          : (tw.previousNode() as Text | null);
+        const text = adjacentTextNode(this.element, forwards);
         if (!text) {
           throw err;
         }
@@ -202,14 +292,15 @@ export class TextPosition {
           throw new Error('Text node offset is out of range');
         }
 
-        if (!node.parentElement) {
+        const parent = flatParentElement(node);
+        if (!parent) {
           throw new Error('Text node has no parent');
         }
 
         // Get the offset from the start of the parent element.
         const textOffset = previousSiblingsTextLength(node) + offset;
 
-        return new TextPosition(node.parentElement, textOffset);
+        return new TextPosition(parent, textOffset);
       }
       case Node.ELEMENT_NODE: {
         if (offset < 0 || offset > node.childNodes.length) {
@@ -223,6 +314,20 @@ export class TextPosition {
         }
 
         return new TextPosition(node as Element, textOffset);
+      }
+      case Node.DOCUMENT_FRAGMENT_NODE: {
+        // A point in a shadow root is a point in its host's text.
+        if (!isShadowRoot(node)) {
+          throw new Error('Point is not in an element or text node');
+        }
+        if (offset < 0 || offset > node.childNodes.length) {
+          throw new Error('Child node offset is out of range');
+        }
+        let textOffset = 0;
+        for (let i = 0; i < offset; i++) {
+          textOffset += nodeTextLength(node.childNodes[i]);
+        }
+        return new TextPosition(node.host, textOffset);
       }
       default:
         throw new Error('Point is not in an element or text node');
@@ -286,6 +391,12 @@ export class TextRange {
         direction: ResolveDirection.FORWARDS,
       });
       end = this.end.resolve({ direction: ResolveDirection.BACKWARDS });
+    }
+
+    // A DOM Range cannot span more than one tree. Setting its end in another
+    // tree would silently collapse it.
+    if (start.node.getRootNode() !== end.node.getRootNode()) {
+      throw new RangeError('Text range spans more than one shadow tree');
     }
 
     const range = new Range();
