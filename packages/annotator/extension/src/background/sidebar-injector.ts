@@ -4,6 +4,7 @@ import {
   executeScript,
   getExtensionId,
 } from './chrome-api';
+import { debugLog } from './debug-log';
 import { detectContentType } from './detect-content-type';
 import {
   AlreadyInjectedError,
@@ -312,6 +313,7 @@ export class SidebarInjector {
       }
 
       const type = await detectTabContentType(tab);
+      debugLog(`tab ${tab.id}: content type ${type}`);
 
       if (type === CONTENT_TYPE_PDF) {
         await injectIntoPDF(tab, config);
@@ -330,6 +332,7 @@ export class SidebarInjector {
         const result = (await injectIntoHTML(tab, config)) as {
           installedURL: string;
         } | null;
+        debugLog(`tab ${tab.id}: boot script ran, returning`, result);
         if (
           typeof result?.installedURL === 'string' &&
           !result.installedURL.includes(chromeAPI.runtime.getURL('/'))

@@ -1,5 +1,6 @@
 import { listenForRelayRequests } from './api-relay';
 import { chromeAPI } from './chrome-api';
+import { startDebugLog } from './debug-log';
 import { Extension } from './extension';
 import type { ExternalMessage } from './messages';
 
@@ -9,6 +10,9 @@ import type { ExternalMessage } from './messages';
  * This is exported for use in tests.
  */
 export async function init() {
+  // The debug log, first, so it misses nothing (a debug build's alone).
+  startDebugLog();
+
   // The sidebar's requests to the service, before anything else can wake the background script.
   listenForRelayRequests();
 

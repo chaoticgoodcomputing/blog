@@ -8,6 +8,8 @@ export type Settings = {
   apiUrl: string;
   buildType: string;
   serviceUrl: string;
+  /** Whether this is a debug build, which posts its log to the service (`debug-log.ts`). */
+  debugLog?: boolean;
 };
 
 // nb. This will error if the build has not been run yet.

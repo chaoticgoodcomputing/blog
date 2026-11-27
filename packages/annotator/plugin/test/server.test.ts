@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import { request as httpRequest } from "node:http"
 import { after, before, describe, test } from "node:test"
-import { type LocalService, serve } from "../src/server.ts"
+import { type ExtensionLogLine, type LocalService, serve } from "../src/server.ts"
 
 /** A request as a browser would make it, with the headers it would send. */
 function call(service: LocalService, path: string, headers: Record<string, string> = {}, method = "GET", body?: string) {
@@ -24,6 +24,7 @@ function call(service: LocalService, path: string, headers: Record<string, strin
 describe("the local service", () => {
   let service: LocalService
   const seen: { method: string; url: string; body?: string }[] = []
+  const logged: ExtensionLogLine[] = []
 
   before(async () => {
     service = await serve({
@@ -32,6 +33,7 @@ describe("the local service", () => {
         seen.push(request)
         return { status: 200, body: JSON.stringify({ apiUrl, path: request.url.slice(apiUrl.length) }) }
       },
+      extensionLog: (line) => logged.push(line),
     })
   })
   after(() => service.close())
@@ -78,5 +80,30 @@ describe("the local service", () => {
 
   test("rejects a port that is taken", async () => {
     await assert.rejects(serve({ port: service.port, api: () => async () => ({ status: 200, body: "{}" }) }), { code: "EADDRINUSE" })
+  })
+
+  test("hands a debug build's log lines on, dropping what isn't one", async () => {
+    const line = { time: "2026-11-25T00:00:00.000Z", source: "background", level: "info", message: "injected" }
+    const body = JSON.stringify({ lines: [line, { nope: true }, "junk"] })
+    const response = await call(service, "/debug/log", { origin: "moz-extension://abc" }, "POST", body)
+    assert.equal(response.status, 204)
+    assert.deepEqual(logged.at(-1), line)
+    assert.equal(logged.length, 1)
+  })
+
+  test("refuses a web page's debug log lines", async () => {
+    const before = logged.length
+    const body = JSON.stringify({ lines: [{ message: "forged" }] })
+    assert.equal((await call(service, "/debug/log", { origin: "https://evil.example" }, "POST", body)).status, 403)
+    assert.equal(logged.length, before)
+  })
+
+  test("serves no debug log without anyone to tell", async () => {
+    const quiet = await serve({ port: 0, api: () => async () => ({ status: 200, body: "{}" }) })
+    try {
+      assert.equal((await call(quiet, "/debug/log", {}, "POST", '{"lines":[]}')).status, 404)
+    } finally {
+      await quiet.close()
+    }
   })
 })

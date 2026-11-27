@@ -10,7 +10,7 @@
   ],
   "targets": {
     "build": {
-      "//": "build/: the unpacked extension, for Firefox and Zen by default, against the service on 127.0.0.1 (settings/firefox-local.json). `-c chrome` builds for Chromium. From an empty build/: make compares times to the second on macOS, so a build for one browser just after one for another would keep the other's files.",
+      "//": "build/: the unpacked extension, for Firefox and Zen by default, against the service on 127.0.0.1 (settings/firefox-local.json). `-c chrome` builds for Chromium. From an empty build/: make compares times to the second on macOS, so a build for one browser just after one for another would keep the other's files. `-c firefox-debug` or `-c chrome-debug` builds one that posts its log to the service, which Obsidian's console shows (src/background/debug-log.ts); never one to package or sign.",
       "executor": "nx:run-commands",
       "cache": true,
       "inputs": [
@@ -33,6 +33,12 @@
         },
         "chrome": {
           "command": "make clean-build && make build SETTINGS_FILE=settings/chrome-local.json"
+        },
+        "firefox-debug": {
+          "command": "make clean-build && make build SETTINGS_FILE=settings/firefox-local.json DEBUG_LOG=1"
+        },
+        "chrome-debug": {
+          "command": "make clean-build && make build SETTINGS_FILE=settings/chrome-local.json DEBUG_LOG=1"
         }
       },
       "parallelism": false,

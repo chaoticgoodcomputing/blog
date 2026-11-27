@@ -10,6 +10,10 @@
     {{&settings}}
     </script>
 
+    {{! The fork's, in a debug build alone: the page's console, errors and messages, to the debug log. }}
+    {{#debugLog}}
+    <script src="/client/sidebar-debug-log.js"></script>
+    {{/debugLog}}
     {{! The fork's: the client's requests to the service, through the background script. }}
     <script src="/client/sidebar-api-relay.js"></script>
     <script src="/client/build/boot.js"></script>

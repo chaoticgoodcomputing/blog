@@ -1,4 +1,5 @@
 import { chromeAPI } from './chrome-api';
+import { debugError, debugLog } from './debug-log';
 import settings from './settings';
 
 /**
@@ -31,6 +32,7 @@ function isServiceURL(url: string) {
 
 export async function relay(request: RelayRequest): Promise<RelayResponse> {
   if (!isServiceURL(request.url)) {
+    debugError(`relay refused ${request.method} ${request.url}: not the service's`);
     return { ok: false, error: `Not the service's: ${request.url}` };
   }
   try {
@@ -41,13 +43,16 @@ export async function relay(request: RelayRequest): Promise<RelayResponse> {
     });
     const headers: Record<string, string> = {};
     response.headers.forEach((value, name) => (headers[name] = value));
-    return {
-      ok: true,
-      status: response.status,
-      headers,
-      body: await response.text(),
-    };
+    const body = await response.text();
+    const line = `relay ${request.method} ${request.url} -> ${response.status}`;
+    if (response.ok) {
+      debugLog(line, request.body ? `sent ${request.body.length} chars` : '');
+    } else {
+      debugError(line, 'sent', request.body ?? '', 'got', body);
+    }
+    return { ok: true, status: response.status, headers, body };
   } catch (error) {
+    debugError(`relay ${request.method} ${request.url} failed:`, error);
     return { ok: false, error: String(error) };
   }
 }

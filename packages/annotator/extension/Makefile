@@ -1,5 +1,7 @@
 # The settings to build with (settings/). The fork's own are the *-local ones.
 SETTINGS_FILE := settings/firefox-local.json
+# The fork's: 1 for a debug build, which posts its log to the service (src/background/debug-log.ts).
+DEBUG_LOG :=
 
 ROLLUP := node_modules/.bin/rollup
 ESLINT := node_modules/.bin/eslint
@@ -47,7 +49,7 @@ clean-build:
 # `SETTINGS_FILE` changed, but the output file is only updated if needed.
 .PHONY: force
 build/settings.json: force
-	tools/settings.js $(SETTINGS_FILE) > $@.tmp
+	DEBUG_LOG=$(DEBUG_LOG) tools/settings.js $(SETTINGS_FILE) > $@.tmp
 	rsync --checksum $@.tmp $@
 	rm $@.tmp
 
@@ -59,6 +61,7 @@ extension: build/manifest.json
 extension: build/client/build
 extension: build/client/app.html
 extension: build/client/sidebar-api-relay.js
+extension: build/client/sidebar-debug-log.js
 extension: build/client/notebook.html
 extension: build/client/profile.html
 extension: build/unload-client.js
@@ -86,6 +89,8 @@ build/client/build: node_modules/hypothesis/build/manifest.json
 build/client/app.html: src/sidebar-app.html.mustache build/client build/settings.json
 	tools/template-context-app.js build/settings.json | $(MUSTACHE) - $< >$@
 build/client/sidebar-api-relay.js: src/sidebar-api-relay.js build/client/build
+	cp $< $@
+build/client/sidebar-debug-log.js: src/sidebar-debug-log.js build/client/build
 	cp $< $@
 build/client/notebook.html: build/client/app.html
 	cp $< $@

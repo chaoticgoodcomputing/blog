@@ -43,5 +43,7 @@ const settings = JSON.parse(
 console.log(
   JSON.stringify({
     settings: JSON.stringify(appSettings(settings)),
+    // The fork's: a debug build's sidebar page loads src/sidebar-debug-log.js.
+    debugLog: settings.debugLog === true,
   }),
 );

@@ -58,6 +58,10 @@ const settings = JSON.parse(
 const settingsOut = {
   ...settings,
   ...getVersion(settings.buildType),
+  // The fork's: a debug build (`DEBUG_LOG=1`, the build target's *-debug configurations) posts its
+  // log to the service (src/background/debug-log.ts). Never from a settings file, so a build to
+  // package or sign, from the same settings, never does.
+  debugLog: process.env.DEBUG_LOG === '1',
 };
 
 if (settingsOut.sentryPublicDSN) {

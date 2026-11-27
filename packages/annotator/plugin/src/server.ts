@@ -36,6 +36,21 @@ export interface ServeOptions {
   api: (apiUrl: string) => (request: ApiRequest) => Promise<ApiResponse>
   /** Told of a request it answered, or failed to. */
   log?: (message: string) => void
+  /**
+   * Told of the extension's own debug log lines, which a debug build posts to `/debug/log`
+   * (`../extension/src/background/debug-log.ts`). Without it, that route is not served.
+   */
+  extensionLog?: (line: ExtensionLogLine) => void
+}
+
+/** A line of the extension's debug log, as a debug build posts it. */
+export interface ExtensionLogLine {
+  /** When the extension logged it, as an ISO time. */
+  time: string
+  /** Which of the extension's pages logged it: `background`, `sidebar`, and so on. */
+  source: string
+  level: string
+  message: string
 }
 
 /** What the extension opens at the service's address when it is installed. */
@@ -88,6 +103,11 @@ export function serve(options: ServeOptions): Promise<LocalService> {
       response.writeHead(200, { ...cors, "Content-Type": "text/html; charset=utf-8" }).end(WELCOME)
       return
     }
+    if (url.pathname === "/debug/log" && request.method === "POST" && options.extensionLog) {
+      for (const line of extensionLogLines(await readBody(request))) options.extensionLog(line)
+      response.writeHead(204, cors).end()
+      return
+    }
     if (!url.pathname.startsWith("/api/") || !handle) {
       response.writeHead(404, cors).end()
       return
@@ -119,6 +139,25 @@ export function serve(options: ServeOptions): Promise<LocalService> {
           }),
       })
     })
+  })
+}
+
+/** The lines of a debug log post, `{ lines: [...] }`; whatever isn't one is dropped. */
+function extensionLogLines(body: string | undefined): ExtensionLogLine[] {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(body ?? "")
+  } catch {
+    return []
+  }
+  const lines = (parsed as { lines?: unknown })?.lines
+  if (!Array.isArray(lines)) return []
+  return lines.flatMap((line) => {
+    if (typeof line !== "object" || line === null) return []
+    const { time, source, level, message } = line as Record<string, unknown>
+    return typeof message === "string"
+      ? [{ time: String(time ?? ""), source: String(source ?? "?"), level: String(level ?? "log"), message }]
+      : []
   })
 }
 

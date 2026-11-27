@@ -1,5 +1,6 @@
 import { BrowserAction } from './browser-action';
 import { chromeAPI } from './chrome-api';
+import { debugError, debugLog } from './debug-log';
 import { directLinkQuery } from './direct-link-query';
 import * as errors from './errors';
 import { HelpPage } from './help-page';
@@ -139,6 +140,7 @@ export class Extension {
             const active = await sidebarInjector.isClientActiveInTab(tab);
             return active;
           } catch (e) {
+            debugError(`tab ${tab.id}: could not tell whether the client is in it:`, e);
             console.warn(
               `Unable to determine extension state in tab ${tab.id}`,
               e,
@@ -181,6 +183,7 @@ export class Extension {
         return;
       }
 
+      debugLog(`tab ${tabId} state`, current, tab.url ?? '');
       browserAction.update(tabId, current);
 
       addOrRemoveClientFromTab(tab);
@@ -192,6 +195,7 @@ export class Extension {
     async function onBrowserActionClicked(tab: chrome.tabs.Tab) {
       const tabId = tab.id!;
       const tabError = state.getState(tabId).error;
+      debugLog(`toolbar button, tab ${tabId}`, state.getState(tabId));
       if (tabError) {
         help.showHelpForError(tab, tabError);
       } else if (state.isTabActive(tabId)) {
@@ -371,11 +375,14 @@ export class Extension {
         };
 
         try {
+          debugLog(`tab ${tabId}: injecting into ${tab.url}`);
           await sidebarInjector.injectIntoTab(tab, config);
+          debugLog(`tab ${tabId}: injected`);
 
           // Clear the direct link once H has been successfully injected.
           state.setState(tabId, { directLinkQuery: undefined });
         } catch (err: any) {
+          debugError(`tab ${tabId}: injecting failed:`, err);
           if (err instanceof errors.AlreadyInjectedError) {
             state.setState(tabId, {
               state: 'inactive',
@@ -391,6 +398,7 @@ export class Extension {
           state.errorTab(tabId, err);
         }
       } else if (state.isTabInactive(tabId) && isInstalled) {
+        debugLog(`tab ${tabId}: removing the client`);
         await sidebarInjector.removeFromTab(tab);
         state.setState(tabId, {
           extensionSidebarInstalled: false,
@@ -427,6 +435,7 @@ export class Extension {
       // The "always on" option (the options page), on unless set off.
       const options = await chromeAPI.storage.sync.get({ alwaysOn: true });
       alwaysOn = options.alwaysOn !== false;
+      debugLog(`always on: ${alwaysOn}`);
       chromeAPI.storage.onChanged?.addListener((changes, area) => {
         if (area === 'sync' && changes.alwaysOn) {
           alwaysOn = changes.alwaysOn.newValue !== false;

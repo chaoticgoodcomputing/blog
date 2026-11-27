@@ -128,6 +128,14 @@ export const footer: FooterConfig = {
     // { label: "Chaotic Good Computing", url: "https://github.com/chaoticgoodcomputing" },
   ],
   notice: "Human writing, for human reading.",
+  // The IndieWeb Webring (https://xn--sr8hvo.ws), which drops a member whose pages stop linking
+  // to both `previous` and `next`.
+  webring: {
+    // Its own wording is "An IndieWeb Webring 🕸💍"; it checks only for the two addresses.
+    ring: { label: "Other Webs", url: "https://xn--sr8hvo.ws" },
+    previous: "https://xn--sr8hvo.ws/previous",
+    next: "https://xn--sr8hvo.ws/next",
+  },
 }
 
 export const lists: ListsConfig = { show: 5, more: 5 }

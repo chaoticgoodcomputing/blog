@@ -25,6 +25,22 @@ test("a note's page has the site title, a search box and the note", async ({ pag
   await expect(page.locator("main .prose")).toContainText("After the rule.")
 })
 
+test("the footer has the webring, whose arrows link to the sites either side", async ({ page }) => {
+  await page.goto(note)
+  const footer = page.getByRole("contentinfo")
+  const ring = footer.locator(".webring")
+  await expect(ring).toHaveText("← Other Webs →", { useInnerText: true })
+  // The ring checks for these two addresses on a member's pages.
+  await expect(ring.getByRole("link", { name: "Previous site in Other Webs" })).toHaveAttribute(
+    "href",
+    "https://xn--sr8hvo.ws/previous",
+  )
+  await expect(ring.getByRole("link", { name: "Next site in Other Webs" })).toHaveAttribute(
+    "href",
+    "https://xn--sr8hvo.ws/next",
+  )
+})
+
 test("the footer's links are bold, and not underlined", async ({ page }) => {
   await page.goto(note)
   for (const link of await page.getByRole("contentinfo").getByRole("link").all()) {

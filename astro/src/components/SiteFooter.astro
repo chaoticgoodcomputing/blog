@@ -1,6 +1,9 @@
 ---
-// What the graph column ends with: the site's notice, how to reach its author, and its copyright.
-// Every value is site configuration's `footer`.
+// What the graph column ends with: the site's notice, how to reach its author, its copyright, and
+// the webring it is a member of. Every value is site configuration's `footer`.
+//
+// Each line is a child of the footer, which spaces them alike: a line has no margin of its own, so
+// lines can be moved, added or taken out without restyling. A line of nothing but links is `links`.
 import { newTab } from "../lib/external-links.ts"
 import { footer } from "../site.config.ts"
 import type { SiteLink } from "../site.config.types.ts"
@@ -17,57 +20,79 @@ const year = new Date().getFullYear()
 ---
 
 <div class="site-footer">
-  <a href="https://blog.chaoticgood.computer/ai-policy" class="notice">{footer.notice}</a>
-  <ul>
-    {
-      footer.contacts.map((link) => (
-        <li>
-          <a href={link.url} {...withMe(link)}>
-            {link.label}
-          </a>
-        </li>
-      ))
-    }
+  <a href="https://blog.chaoticgood.computer/ai-policy" class="notice">
+    {footer.notice}
+  </a>
+  <ul class="links">
+    {footer.contacts.map((link) => (
+      <li>
+        <a href={link.url} {...withMe(link)}>
+          {link.label}
+        </a>
+      </li>
+    ))}
   </ul>
   <p>
     Copyright{" "}
-    {
-      footer.copyright.map((holder, index) => (
-        <Fragment>
-          {index > 0 && " & "}
-          <a href={holder.url} {...newTab(holder.url, Astro.site!)}>
-            {holder.label}
-          </a>
-        </Fragment>
-      ))
-    }{" "}
+    {footer.copyright.map((holder, index) => (
+      <Fragment>
+        {index > 0 && " & "}
+        <a href={holder.url} {...newTab(holder.url, Astro.site!)}>
+          {holder.label}
+        </a>
+      </Fragment>
+    ))}{" "}
     © {year}
   </p>
+  {footer.webring && (
+    <p class="links webring">
+      <a
+        href={footer.webring.previous}
+        aria-label={`Previous site in ${footer.webring.ring.label}`}
+        {...newTab(footer.webring.previous, Astro.site!)}
+      >
+        ←
+      </a>
+      <a href={footer.webring.ring.url} {...newTab(footer.webring.ring.url, Astro.site!)}>
+        {footer.webring.ring.label}
+      </a>
+      <a
+        href={footer.webring.next}
+        aria-label={`Next site in ${footer.webring.ring.label}`}
+        {...newTab(footer.webring.next, Astro.site!)}
+      >
+        →
+      </a>
+    </p>
+  )}
 </div>
 
 <style>
   .site-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
     font-size: 0.8rem;
     text-align: center;
     color: var(--darkgray);
   }
 
-  ul {
+  .site-footer > * {
+    margin: 0;
+  }
+
+  /* A line of links, which wraps on a narrow screen. */
+  .links {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.25rem 1rem;
-    margin: 0.4rem 0 0;
     padding: 0;
     list-style: none;
   }
 
-  p {
-    margin: 0.4rem 0 0;
-  }
-
   .notice {
-    margin: 0;
     color: var(--gray);
   }
 

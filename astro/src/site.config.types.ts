@@ -104,6 +104,21 @@ export interface FooterConfig {
   copyright: SiteLink[]
   /** A line under the copyright: what the site promises of its content. */
   notice: string
+  /** The webring the site is a member of, which the footer links to. */
+  webring?: WebringConfig
+}
+
+/**
+ * A webring: a ring of sites, each linking to the one before it and the one after. The ring checks
+ * that a member's pages link to its `previous` and `next` addresses, which send a reader on round it.
+ */
+export interface WebringConfig {
+  /** The ring itself: what the footer calls it, and its home page. */
+  ring: SiteLink
+  /** The address that sends a reader to the member before this site. */
+  previous: string
+  /** The address that sends a reader to the member after this site. */
+  next: string
 }
 
 /**

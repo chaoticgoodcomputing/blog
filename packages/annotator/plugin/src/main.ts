@@ -199,6 +199,10 @@ export default class AnnotatorPlugin extends Plugin {
         port: this.settings.servicePort,
         api: (apiUrl) => createVaultService({ notes, apiUrl, displayName: this.settings.displayName, logo }),
         log: (message) => console.warn("Annotator service:", message),
+        // A debug build of the extension's log (`nx run annotator-extension:build -c firefox-debug`),
+        // to the console, which `nx run annotator:logs` keeps in logs/obsidian.log.
+        extensionLog: ({ time, source, level, message }) =>
+          console.log(`[extension ${source}] ${time} ${level}: ${message}`),
       })
     } catch (error) {
       const taken = (error as { code?: string }).code === "EADDRINUSE"
