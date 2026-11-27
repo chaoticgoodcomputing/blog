@@ -58,7 +58,7 @@
       ]
     },
     "build": {
-      "//": "client/build/: the client, as npm publishes it, at client/package.json's version.",
+      "//": "client/build/: the client, as npm publishes it, at the version of the upstream release the annotator branch is on (HYPOTHESIS_VERSION, which hypothesis-client:pull's release sets), as upstream's release sets it.",
       "executor": "nx:run-commands",
       "cache": true,
       "dependsOn": [
@@ -74,7 +74,8 @@
         "command": "corepack yarn build",
         "cwd": "{projectRoot}/client",
         "env": {
-          "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+          "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+          "HYPOTHESIS_VERSION": "1.1769.0"
         }
       }
     },
@@ -124,7 +125,7 @@
       }
     },
     "pull": {
-      "//": "Run by hand: rebases the client's `annotator` branch onto upstream's release tag. Usage: nx run hypothesis-client:pull v1.1770.0. Then set client/package.json's version to it, and commit the new pointer (git:commit).",
+      "//": "Run by hand: rebases the client's `annotator` branch onto upstream's release tag. Usage: nx run hypothesis-client:pull v1.1770.0. Then set the build's HYPOTHESIS_VERSION to it, and commit the new pointer (git:commit).",
       "executor": "nx:run-commands",
       "options": {
         "command": "bash packages/annotator/hypothesis-client/scripts/client.sh pull {args._}",
@@ -160,6 +161,17 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "bash packages/annotator/hypothesis-client/scripts/client.sh upstream-branch",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "bench": {
+      "//": "Run by hand: times the client's anchoring and selection at git refs of the client, on large generated pages with and without shadow roots, in headless Chromium (bench/run.mjs). Usage: nx run hypothesis-client:bench [ref ...] [--runs=3]; by default annotator and the client's HEAD. Worktrees and results go in .scratch/hypothesis-client-bench/.",
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "install"
+      ],
+      "options": {
+        "command": "node packages/annotator/hypothesis-client/bench/run.mjs",
         "cwd": "{workspaceRoot}"
       }
     }
