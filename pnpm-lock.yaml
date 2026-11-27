@@ -269,8 +269,8 @@ importers:
         specifier: ^5.0.1
         version: 5.0.1
       hypothesis:
-        specifier: link:../hypothesis-client/subtree
-        version: link:../hypothesis-client/subtree
+        specifier: link:../hypothesis-client/client
+        version: link:../hypothesis-client/client
       is-equal-shallow:
         specifier: ^0.1.3
         version: 0.1.3
@@ -332,8 +332,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       hypothesis:
-        specifier: link:../hypothesis-client/subtree
-        version: link:../hypothesis-client/subtree
+        specifier: link:../hypothesis-client/client
+        version: link:../hypothesis-client/client
       monkey-around:
         specifier: ^2.2.0
         version: 2.3.0

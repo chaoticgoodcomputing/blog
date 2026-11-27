@@ -1,21 +1,21 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "name": "hypothesis-client",
-  "//": "The Hypothesis client, forked: upstream's source as a squashed git subtree (subtree/), with the fork's commits on top, mirrored to chaoticgoodcomputing/hypothesis-client. The Annotator plugin and extension run its build (subtree/build/). It is upstream's own project, with its own yarn and lockfile, outside the pnpm workspace: these targets drive it (scripts/subtree.sh for git).",
+  "//": "The Hypothesis client, forked: a git submodule (client/), a clone of chaoticgoodcomputing/hypothesis-client on its `annotator` branch, which is upstream's release with the fork's commits on top. The Annotator plugin and extension run its build (client/build/). It is upstream's own project, with its own yarn and lockfile, outside the pnpm workspace: these targets drive it (scripts/client.sh for git).",
   "root": "packages/annotator/hypothesis-client",
-  "sourceRoot": "packages/annotator/hypothesis-client/subtree/src",
+  "sourceRoot": "packages/annotator/hypothesis-client/client/src",
   "projectType": "library",
   "tags": [
     "annotator"
   ],
   "namedInputs": {
     "client": [
-      "{projectRoot}/subtree/**/*",
-      "!{projectRoot}/subtree/build/**/*",
-      "!{projectRoot}/subtree/node_modules/**/*",
-      "!{projectRoot}/subtree/coverage/**/*",
-      "!{projectRoot}/subtree/docs/**/*",
-      "!{projectRoot}/subtree/**/*.md"
+      "{projectRoot}/client/**/*",
+      "!{projectRoot}/client/build/**/*",
+      "!{projectRoot}/client/node_modules/**/*",
+      "!{projectRoot}/client/coverage/**/*",
+      "!{projectRoot}/client/docs/**/*",
+      "!{projectRoot}/client/**/*.md"
     ]
   },
   "targets": {
@@ -24,23 +24,23 @@
       "executor": "nx:run-commands",
       "cache": true,
       "inputs": [
-        "{projectRoot}/subtree/package.json",
-        "{projectRoot}/subtree/yarn.lock",
-        "{projectRoot}/subtree/.yarnrc.yml"
+        "{projectRoot}/client/package.json",
+        "{projectRoot}/client/yarn.lock",
+        "{projectRoot}/client/.yarnrc.yml"
       ],
       "outputs": [
-        "{projectRoot}/subtree/node_modules"
+        "{projectRoot}/client/node_modules"
       ],
       "options": {
         "command": "corepack yarn install --immutable",
-        "cwd": "{projectRoot}/subtree",
+        "cwd": "{projectRoot}/client",
         "env": {
           "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
         }
       }
     },
     "build": {
-      "//": "subtree/build/: the client, as npm publishes it, at subtree/package.json's version.",
+      "//": "client/build/: the client, as npm publishes it, at client/package.json's version.",
       "executor": "nx:run-commands",
       "cache": true,
       "dependsOn": [
@@ -50,11 +50,11 @@
         "client"
       ],
       "outputs": [
-        "{projectRoot}/subtree/build"
+        "{projectRoot}/client/build"
       ],
       "options": {
         "command": "corepack yarn build",
-        "cwd": "{projectRoot}/subtree",
+        "cwd": "{projectRoot}/client",
         "env": {
           "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
         }
@@ -68,7 +68,7 @@
       ],
       "options": {
         "command": "corepack yarn test",
-        "cwd": "{projectRoot}/subtree",
+        "cwd": "{projectRoot}/client",
         "env": {
           "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
         }
@@ -81,7 +81,7 @@
       ],
       "options": {
         "command": "corepack yarn typecheck",
-        "cwd": "{projectRoot}/subtree",
+        "cwd": "{projectRoot}/client",
         "env": {
           "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
         }
@@ -99,49 +99,49 @@
           "corepack yarn checkformatting"
         ],
         "parallel": false,
-        "cwd": "{projectRoot}/subtree",
+        "cwd": "{projectRoot}/client",
         "env": {
           "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
         }
       }
     },
     "pull": {
-      "//": "Run by hand: merges upstream's release tag in, squashed. Usage: nx run hypothesis-client:pull v1.1770.0. Then set subtree/package.json's version to it.",
+      "//": "Run by hand: rebases the client's `annotator` branch onto upstream's release tag. Usage: nx run hypothesis-client:pull v1.1770.0. Then set client/package.json's version to it, and commit the new pointer (git:commit).",
       "executor": "nx:run-commands",
       "options": {
-        "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh pull {args._}",
+        "command": "bash packages/annotator/hypothesis-client/scripts/client.sh pull {args._}",
         "cwd": "{workspaceRoot}"
       }
     },
     "commit": {
-      "//": "Commits the changes under subtree/ alone, as one commit, with a message in upstream's style (docs/adr/0002). Usage: nx run hypothesis-client:commit \"message\". git:commit never makes it: it refuses while there are any (check-committed).",
+      "//": "Commits the client's changes, in the client, as one commit, with a message in upstream's style (docs/adr/0002). Usage: nx run hypothesis-client:commit \"message\". git:commit then commits the repository's new pointer to it; it refuses while the client has changes (check-committed).",
       "executor": "nx:run-commands",
       "options": {
-        "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh commit {args._}",
+        "command": "bash packages/annotator/hypothesis-client/scripts/client.sh commit {args._}",
         "cwd": "{workspaceRoot}"
       }
     },
     "check-committed": {
-      "//": "Fails while subtree/ has changes not committed, so git:commit (its dependsOn) can't take them in with a message in this repository's style (docs/adr/0002).",
+      "//": "Fails while the client has changes not committed, so git:commit (its dependsOn) records a commit of the client, never its changes (docs/adr/0002).",
       "executor": "nx:run-commands",
       "options": {
-        "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh check-committed",
+        "command": "bash packages/annotator/hypothesis-client/scripts/client.sh check-committed",
         "cwd": "{workspaceRoot}"
       }
     },
     "push": {
-      "//": "Splits the subtree's history out and pushes it to chaoticgoodcomputing/hypothesis-client's `annotator` branch, before git:push pushes the repository (its dependsOn). `nx run hypothesis-client:push <branch>` pushes another branch.",
+      "//": "Pushes the client's `annotator` branch to the fork, before git:push pushes the repository (its dependsOn). Fails if the repository's pointer isn't on `annotator`.",
       "executor": "nx:run-commands",
       "options": {
-        "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh push {args._}",
+        "command": "bash packages/annotator/hypothesis-client/scripts/client.sh push",
         "cwd": "{workspaceRoot}"
       }
     },
     "upstream-branch": {
-      "//": "Run by hand: makes a pull request's branch on the fork from the subtree's upstream contributions alone, the commits with an Upstream: trailer, cherry-picked onto upstream's current main (docs/adr/0001). Usage: nx run hypothesis-client:upstream-branch <branch>; with --dry-run, lists what it would pick and leave, and pushes nothing.",
+      "//": "Run by hand: makes a pull request's branch on the fork from the client's upstream contributions alone, the commits on `annotator` with an Upstream: trailer, cherry-picked onto upstream's current main without it (docs/adr/0001). Usage: nx run hypothesis-client:upstream-branch <branch>; with --dry-run, lists what it would pick and leave, and pushes nothing.",
       "executor": "nx:run-commands",
       "options": {
-        "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh upstream-branch",
+        "command": "bash packages/annotator/hypothesis-client/scripts/client.sh upstream-branch",
         "cwd": "{workspaceRoot}"
       }
     }

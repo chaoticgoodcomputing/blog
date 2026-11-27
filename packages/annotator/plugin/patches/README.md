@@ -8,7 +8,7 @@ changes are commits there.
 
 The sidebar renders an annotation's comment with `renderMathAndMarkdown` of
 `@hypothesis/annotation-ui`, which has no setting to replace it. The fork patches that package
-(`../../hypothesis-client/subtree/.yarn/patches/`, by `yarn patch`) to defer to
+(`../../hypothesis-client/client/.yarn/patches/`, by `yarn patch`) to defer to
 `window.__annotatorRenderMarkdown` when the sidebar page defines one (`../frames/sidebar.ts`),
 which the plugin answers with Obsidian's rendering of the comment. `../test/patches.test.ts`
 checks the built client has the hook, and the end-to-end suite that the sidebar uses it.
@@ -17,7 +17,7 @@ checks the built client has the hook, and the end-to-end suite that the sidebar 
 Spencer Elkington: written for this repository, holding nothing of Obsidian Annotator's, so it
 ships in the Annotator extension's BSD build as well as in the plugin's.
 
-**Making it again for a new version of `@hypothesis/annotation-ui`**, in `subtree/`:
+**Making it again for a new version of `@hypothesis/annotation-ui`**, in `client/`:
 
 1. `corepack yarn patch @hypothesis/annotation-ui`
 2. In the extracted folder's `lib/utils/render-markdown.js`, at the start of

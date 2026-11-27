@@ -1,3 +1,8 @@
 [submodule "content/private"]
 	path = content/private
 	url = git@gitlab.com:spelkington/content.git
+[submodule "packages/annotator/hypothesis-client/client"]
+	path = packages/annotator/hypothesis-client/client
+	url = https://github.com/chaoticgoodcomputing/hypothesis-client.git
+	branch = annotator
+	shallow = true

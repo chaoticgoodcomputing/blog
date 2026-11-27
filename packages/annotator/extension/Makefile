@@ -126,17 +126,25 @@ dist/%.zip dist/%.xpi: extension
 # from 1Password with `op run` (project.json).
 
 # What a reviewer rebuilds the extension from (SOURCE.md), from the repository's
-# last commit: the extension, the client's patch, and the workspace's files.
+# last commit: the extension and the workspace's files, and the Hypothesis client, a
+# submodule, at the commit the repository points at. `git archive` leaves a
+# submodule out, so the two archives are made apart and put together.
 REPO_ROOT := $(shell git rev-parse --show-toplevel)
-SOURCE_PATHS := packages/annotator/extension packages/annotator/plugin/patches \
+CLIENT := packages/annotator/hypothesis-client/client
+SOURCE_PATHS := packages/annotator/extension \
 	package.json pnpm-lock.yaml pnpm-workspace.yaml .nvmrc
 
 .PHONY: source
 source:
 	@mkdir -p dist
-	@cd $(REPO_ROOT) && test -z "$$(git status --porcelain -- $(SOURCE_PATHS))" || \
-		(echo "Commit the extension's changes first: its source archive is the last commit's." && exit 1)
-	cd $(REPO_ROOT) && git archive --format=zip -o $(abspath dist/annotator-extension-source.zip) HEAD -- $(SOURCE_PATHS)
+	@cd $(REPO_ROOT) && test -z "$$(git status --porcelain -- $(SOURCE_PATHS) $(CLIENT))" || \
+		(echo "Commit the extension's and the client's changes first: its source archive is the last commit's." && exit 1)
+	rm -rf dist/source dist/annotator-extension-source.zip && mkdir -p dist/source
+	cd $(REPO_ROOT) && git archive HEAD -- $(SOURCE_PATHS) | tar -x -C $(abspath dist/source)
+	cd $(REPO_ROOT) && git -C $(CLIENT) archive --prefix=$(CLIENT)/ "$$(git rev-parse HEAD:$(CLIENT))" | \
+		tar -x -C $(abspath dist/source)
+	cd dist/source && zip -q -r -X ../annotator-extension-source.zip .
+	rm -rf dist/source
 
 .PHONY: sign
 sign: extension source

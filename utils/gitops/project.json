@@ -5,7 +5,7 @@
   "projectType": "library",
   "targets": {
     "commit": {
-      "//": "Commit changes to both main repo and private submodule with synchronized commit messages. Usage: nx run git:commit \"message\". First the vault's pre-commit tasks and the check that the Hypothesis client's subtree has nothing left to commit (hypothesis-client:check-committed: it is committed on its own, in upstream's style), then the check that no two tags share a name (site:tag-names).",
+      "//": "Commit changes to both main repo and private submodule with synchronized commit messages. Usage: nx run git:commit \"message\". First the vault's pre-commit tasks and the check that the Hypothesis client has nothing left to commit (hypothesis-client:check-committed: it is committed in its own submodule, in upstream's style, and this repository records only the commit it points at), then the check that no two tags share a name (site:tag-names).",
       "executor": "nx:run-commands",
       "options": {
         "commands": [
@@ -26,7 +26,7 @@
       ]
     },
     "push": {
-      "//": "Push both repositories (submodule first, then main repo), after the Hypothesis client's subtree is pushed to its fork (hypothesis-client:push)",
+      "//": "Push both repositories (submodule first, then main repo), after the Hypothesis client's `annotator` branch is pushed to its fork (hypothesis-client:push)",
       "executor": "nx:run-commands",
       "options": {
         "commands": [

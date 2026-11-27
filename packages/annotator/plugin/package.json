@@ -19,7 +19,7 @@
     "@chaoticgoodcomputing/pdf-ocr": "workspace:*",
     "@chaoticgoodcomputing/web-annotations": "workspace:*",
     "github-slugger": "^2.0.0",
-    "hypothesis": "link:../hypothesis-client/subtree",
+    "hypothesis": "link:../hypothesis-client/client",
     "monkey-around": "^2.2.0",
     "pdfjs-dist": "5.4.530",
     "yaml": "^2.9.1"
