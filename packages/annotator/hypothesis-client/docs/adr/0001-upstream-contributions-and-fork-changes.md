@@ -34,8 +34,9 @@ contribution's commits cherry-pick onto upstream's `main` without the fork's cha
 When upstream releases a contribution, `hypothesis-client:pull` takes its release, and the
 contribution's own commits are upstream's code thereafter.
 
-Making a pull request branch is not yet a target of the project: until it is, the cherry-picking
-is by hand, and nothing checks that a commit is one kind and not both.
+`hypothesis-client:upstream-branch <branch>` makes a pull request branch, and lists the commits it
+takes and those it leaves (`--dry-run` lists them alone). Nothing checks that a commit is one kind
+and not both: the listing is where a mixed commit shows.
 
 ## Considered options
 
@@ -55,4 +56,5 @@ is by hand, and nothing checks that a commit is one kind and not both.
 
 ## Changelog
 
+- **2026-11-27**: A pull request branch is made by `hypothesis-client:upstream-branch`, not by hand.
 - **2026-11-27**: Recorded.

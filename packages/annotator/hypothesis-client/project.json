@@ -128,6 +128,14 @@
         "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh push {args._}",
         "cwd": "{workspaceRoot}"
       }
+    },
+    "upstream-branch": {
+      "//": "Run by hand: makes a pull request's branch on the fork from the subtree's upstream contributions alone, the commits with an Upstream: trailer, cherry-picked onto upstream's current main (docs/adr/0001). Usage: nx run hypothesis-client:upstream-branch <branch>; with --dry-run, lists what it would pick and leave, and pushes nothing.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh upstream-branch",
+        "cwd": "{workspaceRoot}"
+      }
     }
   }
 }
