@@ -47,9 +47,11 @@ case "$command" in
       exit 0
     fi
     # The subtree's changes alone, so each of its commits splits out whole, for the fork and for
-    # upstream pull requests. The rest of the repository is git:commit's.
+    # upstream pull requests. The rest of the repository is git:commit's. Without the
+    # repository's hooks: they are for its vault, and would stage the vault's files into the
+    # commit (docs/adr/0001).
     git add -A -- "$PREFIX"
-    git commit -m "$message" -- "$PREFIX"
+    git commit --no-verify -m "$message" -- "$PREFIX"
     ;;
 
   check-committed)
