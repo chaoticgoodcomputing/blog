@@ -2718,7 +2718,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hypothesis/annotation-ui@npm:^1.0.2":
+"@hypothesis/annotation-ui@npm:1.1.0":
   version: 1.1.0
   resolution: "@hypothesis/annotation-ui@npm:1.1.0"
   peerDependencies:
@@ -2728,6 +2728,19 @@ __metadata:
     katex: ^0.16.0
     showdown: ^2.0.0
   checksum: 945dfa4315f36717c0fd466632ae2c0dbd6c721e7c8855e2e881a294ca0806bac9871bd942284498e3d7e21d38e05392c7d860a0a51a155d07cc17a19db8c273
+  languageName: node
+  linkType: hard
+
+"@hypothesis/annotation-ui@patch:@hypothesis/annotation-ui@npm%3A1.1.0#./.yarn/patches/@hypothesis-annotation-ui-npm-1.1.0-80f63142af.patch::locator=hypothesis%40workspace%3A.":
+  version: 1.1.0
+  resolution: "@hypothesis/annotation-ui@patch:@hypothesis/annotation-ui@npm%3A1.1.0#./.yarn/patches/@hypothesis-annotation-ui-npm-1.1.0-80f63142af.patch::version=1.1.0&hash=2f4cd8&locator=hypothesis%40workspace%3A."
+  peerDependencies:
+    "@hypothesis/frontend-shared": ^10.2.0
+    dompurify: ^3.0.0
+    escape-html: ^1.0.3
+    katex: ^0.16.0
+    showdown: ^2.0.0
+  checksum: 2f4ae1563d09fa40fad66cc20c7bb35688aa761a9fce438a7f95ea6917637d6a845d19f54ae0cdc15d8201229713468ed9dc2ccd0df74b165156f3c51a623491
   languageName: node
   linkType: hard
 
