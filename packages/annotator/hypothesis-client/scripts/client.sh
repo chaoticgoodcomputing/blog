@@ -3,6 +3,7 @@
 # whose `annotator` branch is upstream's release with the fork's commits on top. Run from the
 # repository's root, by the hypothesis-client project's targets (project.json).
 #
+#   client.sh init               clones the client, if it isn't checked out (run by pnpm install)
 #   client.sh pull <tag>         rebases `annotator` onto upstream's release <tag> (v1.1770.0, say)
 #   client.sh commit <message>   commits the client's changes, in the client, as one commit
 #   client.sh check-committed    fails while the client has changes not committed
@@ -36,13 +37,54 @@ require_clean() {
   fi
 }
 
-if [ ! -e "$CLIENT/.git" ]; then
-  echo "The Hypothesis client isn't checked out: git submodule update --init $CLIENT" >&2
+command="${1:-}"
+shift || true
+
+if [ "$command" = "init" ]; then
+  # Run by pnpm install (postinstall), where failing would fail the install: there it warns.
+  during_install=false
+  if [ "${npm_lifecycle_event:-}" = "postinstall" ]; then
+    during_install=true
+  fi
+
+  if [ -e "$CLIENT/.git" ] || [ -e "$CLIENT/package.json" ]; then
+    # Checked out already, or its files are here without git (the extension's source archive).
+    exit 0
+  fi
+  if [ "$during_install" = true ] && [ -n "${CI:-}" ]; then
+    echo "CI: not cloning the Hypothesis client; nx run hypothesis-client:init clones it."
+    exit 0
+  fi
+  if ! git config -f .gitmodules --get "submodule.$CLIENT.url" >/dev/null 2>&1; then
+    echo "No submodule at $CLIENT in .gitmodules: not cloning the Hypothesis client."
+    exit 0
+  fi
+
+  echo "Cloning the Hypothesis client into $CLIENT..."
+  # This submodule's path alone: the vault's, content/private, is another's to fetch. Shallow, as
+  # .gitmodules recommends. Then on a branch, `annotator`, which push needs, not a detached head.
+  # A shallow clone fetches only the default branch: `annotator` is added to what origin fetches.
+  if git -c url.https://github.com/.insteadOf=https://github.com/ submodule update --init -- "$CLIENT" &&
+    client_git config --add remote.origin.fetch "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" &&
+    client_git fetch --quiet origin &&
+    client_git checkout --quiet -B "$BRANCH" &&
+    client_git branch --quiet --set-upstream-to="origin/$BRANCH"; then
+    client_git remote get-url upstream >/dev/null 2>&1 || client_git remote add upstream "$UPSTREAM"
+    echo "Cloned the Hypothesis client, on $BRANCH."
+    exit 0
+  fi
+  if [ "$during_install" = true ]; then
+    echo "Warning: couldn't clone the Hypothesis client. Building the Annotator needs it:" >&2
+    echo "  nx run hypothesis-client:init" >&2
+    exit 0
+  fi
   exit 1
 fi
 
-command="${1:-}"
-shift || true
+if [ ! -e "$CLIENT/.git" ]; then
+  echo "The Hypothesis client isn't checked out: nx run hypothesis-client:init" >&2
+  exit 1
+fi
 
 case "$command" in
   pull)
@@ -152,7 +194,7 @@ case "$command" in
     ;;
 
   *)
-    echo "Usage: client.sh pull <tag> | commit <message> | check-committed | push | upstream-branch <branch> [--dry-run]" >&2
+    echo "Usage: client.sh init | pull <tag> | commit <message> | check-committed | push | upstream-branch <branch> [--dry-run]" >&2
     exit 1
     ;;
 esac

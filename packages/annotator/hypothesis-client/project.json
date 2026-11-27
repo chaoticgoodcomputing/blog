@@ -19,6 +19,21 @@
     ]
   },
   "targets": {
+    "init": {
+      "//": "Clones the client into client/, the fork's submodule, if it isn't checked out: shallow, on its `annotator` branch. Run by pnpm install (postinstall), where it skips CI and, on failing, warns without failing the install.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bash packages/annotator/hypothesis-client/scripts/client.sh init",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "postinstall": {
+      "//": "Run on `pnpm install`, by the root package.json's postinstall: checks the client out (init).",
+      "executor": "nx:noop",
+      "dependsOn": [
+        "init"
+      ]
+    },
     "install": {
       "//": "Upstream's dependencies, as its lockfile pins them, with the yarn it pins (corepack).",
       "executor": "nx:run-commands",
@@ -37,7 +52,10 @@
         "env": {
           "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
         }
-      }
+      },
+      "dependsOn": [
+        "init"
+      ]
     },
     "build": {
       "//": "client/build/: the client, as npm publishes it, at client/package.json's version.",
