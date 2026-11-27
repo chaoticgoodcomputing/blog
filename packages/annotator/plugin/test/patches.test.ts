@@ -1,6 +1,6 @@
-// The installed Hypothesis client carries the plugin's patch (patches/README.md): if a new version
-// of the client is installed without it, or pnpm stops applying it, this fails before anything
-// subtler does.
+// The Hypothesis client the plugin runs, the fork's (packages/annotator/hypothesis-client), carries
+// the Markdown hook, its patch of @hypothesis/annotation-ui (patches/README.md): if the client is
+// built without it, this fails before anything subtler does.
 
 import assert from "node:assert/strict"
 import fs from "node:fs"

@@ -1,0 +1,133 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "hypothesis-client",
+  "//": "The Hypothesis client, forked: upstream's source as a squashed git subtree (subtree/), with the fork's commits on top, mirrored to chaoticgoodcomputing/hypothesis-client. The Annotator plugin and extension run its build (subtree/build/). It is upstream's own project, with its own yarn and lockfile, outside the pnpm workspace: these targets drive it (scripts/subtree.sh for git).",
+  "root": "packages/annotator/hypothesis-client",
+  "sourceRoot": "packages/annotator/hypothesis-client/subtree/src",
+  "projectType": "library",
+  "tags": [
+    "annotator"
+  ],
+  "namedInputs": {
+    "client": [
+      "{projectRoot}/subtree/**/*",
+      "!{projectRoot}/subtree/build/**/*",
+      "!{projectRoot}/subtree/node_modules/**/*",
+      "!{projectRoot}/subtree/coverage/**/*",
+      "!{projectRoot}/subtree/docs/**/*",
+      "!{projectRoot}/subtree/**/*.md"
+    ]
+  },
+  "targets": {
+    "install": {
+      "//": "Upstream's dependencies, as its lockfile pins them, with the yarn it pins (corepack).",
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/subtree/package.json",
+        "{projectRoot}/subtree/yarn.lock",
+        "{projectRoot}/subtree/.yarnrc.yml"
+      ],
+      "outputs": [
+        "{projectRoot}/subtree/node_modules"
+      ],
+      "options": {
+        "command": "corepack yarn install --immutable",
+        "cwd": "{projectRoot}/subtree",
+        "env": {
+          "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+        }
+      }
+    },
+    "build": {
+      "//": "subtree/build/: the client, as npm publishes it, at subtree/package.json's version.",
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": [
+        "install"
+      ],
+      "inputs": [
+        "client"
+      ],
+      "outputs": [
+        "{projectRoot}/subtree/build"
+      ],
+      "options": {
+        "command": "corepack yarn build",
+        "cwd": "{projectRoot}/subtree",
+        "env": {
+          "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+        }
+      }
+    },
+    "test": {
+      "//": "Upstream's tests, as its CI runs them.",
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "install"
+      ],
+      "options": {
+        "command": "corepack yarn test",
+        "cwd": "{projectRoot}/subtree",
+        "env": {
+          "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+        }
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "install"
+      ],
+      "options": {
+        "command": "corepack yarn typecheck",
+        "cwd": "{projectRoot}/subtree",
+        "env": {
+          "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+        }
+      }
+    },
+    "lint": {
+      "//": "Upstream's ESLint and Prettier: a pull request upstream has to pass both.",
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "install"
+      ],
+      "options": {
+        "commands": [
+          "corepack yarn lint",
+          "corepack yarn checkformatting"
+        ],
+        "parallel": false,
+        "cwd": "{projectRoot}/subtree",
+        "env": {
+          "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+        }
+      }
+    },
+    "pull": {
+      "//": "Run by hand: merges upstream's release tag in, squashed. Usage: nx run hypothesis-client:pull v1.1770.0. Then set subtree/package.json's version to it.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh pull {args._}",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "commit": {
+      "//": "Commits the changes under subtree/ alone, with git:commit's message, before git:commit commits the rest (its dependsOn). Usage: nx run hypothesis-client:commit \"message\".",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh commit {args._}",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "push": {
+      "//": "Splits the subtree's history out and pushes it to chaoticgoodcomputing/hypothesis-client's `annotator` branch, before git:push pushes the repository (its dependsOn). `nx run hypothesis-client:push <branch>` pushes another branch.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bash packages/annotator/hypothesis-client/scripts/subtree.sh push {args._}",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

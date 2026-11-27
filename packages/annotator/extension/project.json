@@ -15,7 +15,10 @@
       "cache": true,
       "inputs": [
         "production",
-        "^production"
+        "^production",
+        {
+          "dependentTasksOutputFiles": "**/*"
+        }
       ],
       "outputs": [
         "{projectRoot}/build"
@@ -32,7 +35,15 @@
           "command": "make clean-build && make build SETTINGS_FILE=settings/chrome-local.json"
         }
       },
-      "parallelism": false
+      "parallelism": false,
+      "dependsOn": [
+        {
+          "projects": [
+            "hypothesis-client"
+          ],
+          "target": "build"
+        }
+      ]
     },
     "dev": {
       "//": "Rebuilds build/ on every change to src/ or the client (upstream's gulp watch), for Firefox and Zen.",
@@ -41,7 +52,15 @@
       "options": {
         "command": "make dev SETTINGS_FILE=settings/firefox-local.json",
         "cwd": "{projectRoot}"
-      }
+      },
+      "dependsOn": [
+        {
+          "projects": [
+            "hypothesis-client"
+          ],
+          "target": "build"
+        }
+      ]
     },
     "run": {
       "//": "Run by hand: opens Zen with build/ installed as a temporary add-on, in a fresh profile web-ext throws away on exit, never the user's own. `--firefox=firefox` opens Firefox instead.",
@@ -91,7 +110,15 @@
         "command": "pnpm exec gulp test",
         "cwd": "{projectRoot}"
       },
-      "parallelism": false
+      "parallelism": false,
+      "dependsOn": [
+        {
+          "projects": [
+            "hypothesis-client"
+          ],
+          "target": "build"
+        }
+      ]
     },
     "lint": {
       "//": "Mozilla's linter on the built extension, as addons.mozilla.org would run it: errors fail, upstream's client and PDF.js warn.",

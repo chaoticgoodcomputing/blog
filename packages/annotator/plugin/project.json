@@ -15,7 +15,10 @@
       "cache": true,
       "inputs": [
         "production",
-        "^production"
+        "^production",
+        {
+          "dependentTasksOutputFiles": "**/*"
+        }
       ],
       "outputs": [
         "{projectRoot}/dist"
@@ -23,7 +26,15 @@
       "options": {
         "command": "pnpm run build",
         "cwd": "{projectRoot}"
-      }
+      },
+      "dependsOn": [
+        {
+          "projects": [
+            "hypothesis-client"
+          ],
+          "target": "build"
+        }
+      ]
     },
     "dev": {
       "//": "Rebuilds dist/ on every change, unminified, with inline source maps.",
@@ -32,7 +43,15 @@
       "options": {
         "command": "pnpm run dev",
         "cwd": "{projectRoot}"
-      }
+      },
+      "dependsOn": [
+        {
+          "projects": [
+            "hypothesis-client"
+          ],
+          "target": "build"
+        }
+      ]
     },
     "typecheck": {
       "executor": "nx:run-commands",
@@ -47,13 +66,27 @@
       "options": {
         "command": "pnpm run test",
         "cwd": "{projectRoot}"
-      }
+      },
+      "dependsOn": [
+        {
+          "projects": [
+            "hypothesis-client"
+          ],
+          "target": "build"
+        }
+      ]
     },
     "e2e": {
       "//": "Hypothesis's own client in the built pages, in Chromium, against the fake service, with a harness page in Obsidian's place (e2e/, playwright.config.ts).",
       "executor": "nx:run-commands",
       "dependsOn": [
-        "build"
+        "build",
+        {
+          "projects": [
+            "hypothesis-client"
+          ],
+          "target": "build"
+        }
       ],
       "options": {
         "command": "pnpm exec playwright test",

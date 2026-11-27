@@ -5,7 +5,7 @@
   "projectType": "library",
   "targets": {
     "commit": {
-      "//": "Commit changes to both main repo and private submodule with synchronized commit messages. Usage: nx run git:commit \"message\". First the vault's pre-commit tasks, then the check that no two tags share a name (site:tag-names).",
+      "//": "Commit changes to both main repo and private submodule with synchronized commit messages. Usage: nx run git:commit \"message\". First the vault's pre-commit tasks and the Hypothesis client's own commit of its subtree (hypothesis-client:commit, with the same message), then the check that no two tags share a name (site:tag-names).",
       "executor": "nx:run-commands",
       "options": {
         "commands": [
@@ -14,10 +14,20 @@
         "parallel": false,
         "cwd": "{workspaceRoot}"
       },
-      "dependsOn": [ "vault:precommit", "site:tag-names" ]
+      "dependsOn": [
+        "vault:precommit",
+        "site:tag-names",
+        {
+          "projects": [
+            "hypothesis-client"
+          ],
+          "target": "commit",
+          "params": "forward"
+        }
+      ]
     },
     "push": {
-      "//": "Push both repositories (submodule first, then main repo)",
+      "//": "Push both repositories (submodule first, then main repo), after the Hypothesis client's subtree is pushed to its fork (hypothesis-client:push)",
       "executor": "nx:run-commands",
       "options": {
         "commands": [
@@ -25,7 +35,15 @@
         ],
         "parallel": false,
         "cwd": "{workspaceRoot}"
-      }
+      },
+      "dependsOn": [
+        {
+          "projects": [
+            "hypothesis-client"
+          ],
+          "target": "push"
+        }
+      ]
     },
     "postinstall": {
       "//": "Points git at the repo's tracked hooks, .githooks/, whose pre-commit refuses a commit whose private-note stubs publish more than the placeholder (vault:guard-private). Runs on `pnpm install`.",
