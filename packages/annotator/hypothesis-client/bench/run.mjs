@@ -194,12 +194,19 @@ async function measure({ paragraphs, hosts, hostParagraphs, annotations }) {
       (await time(() => {
         shadowSelectors = shadowRanges.map(range => integration.describe(root, range));
       })) / shadowRanges.length;
+    // An annotation counts as anchored only at the text it was made on.
     let anchored = 0;
     results['anchor shadow (per annotation)'] =
       (await time(async () => {
-        for (const selectors of shadowSelectors) {
+        for (const [i, selectors] of shadowSelectors.entries()) {
           const range = await integration.anchor(root, selectors).catch(() => null);
-          if (range?.startContainer.getRootNode() instanceof ShadowRoot) anchored++;
+          const made = shadowRanges[i];
+          if (
+            range?.startContainer === made.startContainer &&
+            range.toString() === made.toString()
+          ) {
+            anchored++;
+          }
         }
       })) / shadowRanges.length;
     results['shadow annotations anchored'] = `${anchored}/${shadowRanges.length}`;
