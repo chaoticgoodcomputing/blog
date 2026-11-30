@@ -19,7 +19,7 @@ export default defineConfig({
 
     include: [
       // Test bundle
-      './dist/test/tests.bundle.js',
+      '../../../dist/annotator-extension/test/tests.bundle.js',
     ],
 
     coverage: {

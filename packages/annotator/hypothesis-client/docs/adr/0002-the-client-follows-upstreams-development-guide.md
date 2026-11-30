@@ -30,9 +30,9 @@ That means, in the client:
 - **Its conventions, not ours.** Upstream's code style, its tests in its own suite, its commit
   messages, and its comments in its own voice: this repository's prose conventions, its
   `CONTEXT.md` vocabulary and its agents' writing rules stop at the client's edge.
-- **Its build, where upstream puts it.** The client builds into `client/build/`, not a `dist/`, as
-  this repository's other projects do: the paths are upstream's and its build tool's. The plugin
-  and the extension take the build from there into their own `dist/`.
+- **Its build, where upstream puts it.** The client builds into `client/build/`, not the
+  repository's `dist/`, where its own projects' builds belong: the paths are upstream's and its
+  build tool's. The plugin and the extension take the build from there into their own.
 
 What drives the client from outside it, the project (`project.json`, `scripts/`, `docs/`), is this
 repository's, and follows this repository's conventions. Where the two meet, as in a fork change's

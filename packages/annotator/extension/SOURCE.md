@@ -21,4 +21,4 @@ cd packages/annotator/extension
 make clean-build && make build SETTINGS_FILE=settings/firefox-local.json
 ```
 
-`dist/unpacked/` is then the extension, as signed.
+`dist/annotator-extension/unpacked/`, at the repository's root, is then the extension, as signed.

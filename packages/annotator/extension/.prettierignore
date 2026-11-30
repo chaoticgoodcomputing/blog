@@ -1,5 +1,4 @@
 .yalc/
 .yarn/
-dist/
 coverage/
 src/vendor/

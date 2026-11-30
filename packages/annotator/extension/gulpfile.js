@@ -30,7 +30,7 @@ export const watch = gulp.parallel(build, watchClient, watchSrc);
 gulp.task('test', () =>
   runTests({
     bootstrapFile: 'tests/bootstrap.js',
-    outputDir: 'dist/test',
+    outputDir: '../../../dist/annotator-extension/test',
     vitestConfig: 'vitest.config.js',
     rollupConfig: 'rollup-tests.config.js',
     testsPattern: 'tests/**/*-test.js',

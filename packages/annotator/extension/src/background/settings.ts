@@ -13,7 +13,7 @@ export type Settings = {
 };
 
 // nb. This will error if the build has not been run yet.
-import rawSettings from '../../dist/unpacked/settings.json';
+import rawSettings from '../../../../../dist/annotator-extension/unpacked/settings.json';
 
 /**
  * Configuration data for the extension.

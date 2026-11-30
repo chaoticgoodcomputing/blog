@@ -9,8 +9,7 @@
  *                           changes: writes licenses/, one folder per package, holding the license
  *                           files its own published package carries, and licenses/packages.json.
  *   third-party.js check    Run by the build, offline: fails if a bundle holds a package licenses/
- *                           lacks, then copies licenses/ into
- *                           dist/unpacked/licenses/.
+ *                           lacks, then copies licenses/ into the build.
  *
  * The client's bundles come built, from the `hypothesis` npm package, which doesn't say which
  * versions of its dependencies it bundled: `update` takes them from the client's own lockfile, at
@@ -29,10 +28,10 @@ const recordFile = path.join(licensesDir, 'packages.json');
 
 /** The built bundles, by their source maps, and whose packages they hold. */
 const BUNDLES = [
-  { map: 'dist/unpacked/extension.bundle.js.map', from: 'installed' },
-  { map: 'dist/unpacked/client/build/scripts/annotator.bundle.js.map', from: 'client' },
-  { map: 'dist/unpacked/client/build/scripts/sidebar.bundle.js.map', from: 'client' },
-  { map: 'dist/unpacked/client/build/scripts/ui-playground.bundle.js.map', from: 'client' },
+  { map: '../../../dist/annotator-extension/unpacked/extension.bundle.js.map', from: 'installed' },
+  { map: '../../../dist/annotator-extension/unpacked/client/build/scripts/annotator.bundle.js.map', from: 'client' },
+  { map: '../../../dist/annotator-extension/unpacked/client/build/scripts/sidebar.bundle.js.map', from: 'client' },
+  { map: '../../../dist/annotator-extension/unpacked/client/build/scripts/ui-playground.bundle.js.map', from: 'client' },
 ];
 
 /** Packages that are the work the extension's own LICENSE already covers. */
@@ -100,7 +99,7 @@ function check() {
         'Run `node tools/third-party.js update`, with the network, and commit licenses/.',
     );
   }
-  const out = path.join(root, 'dist/unpacked/licenses');
+  const out = path.join(root, '../../../dist/annotator-extension/unpacked/licenses');
   fs.rmSync(out, { recursive: true, force: true });
   fs.cpSync(licensesDir, out, { recursive: true });
 }

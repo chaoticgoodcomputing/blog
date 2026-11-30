@@ -2,8 +2,11 @@
 SETTINGS_FILE := settings/firefox-local.json
 # The fork's: 1 for a debug build, which posts its log to the service (src/background/debug-log.ts).
 DEBUG_LOG :=
-# The unpacked extension, as a browser loads it. Beside it in dist/ are its archives.
-BUILD := dist/unpacked
+# The repository's dist/, where every project's build goes, this one's in its own folder: never
+# removed whole, as it holds other projects' builds and files that are committed.
+DIST := ../../../dist/annotator-extension
+# The unpacked extension, as a browser loads it. Beside it are its archives.
+BUILD := $(DIST)/unpacked
 
 ROLLUP := node_modules/.bin/rollup
 ESLINT := node_modules/.bin/eslint
@@ -36,9 +39,9 @@ dev: node_modules/.uptodate
 .PHONY: clean
 clean:
 	rm -f node_modules/.uptodate
-	rm -rf dist/*
+	rm -rf $(DIST)
 
-# Removes the unpacked extension alone, keeping the rest of dist/: a signed .xpi can't be made again
+# Removes the unpacked extension alone, keeping the rest of $(DIST): a signed .xpi can't be made again
 # at the same version.
 .PHONY: clean-build
 clean-build:
@@ -120,7 +123,7 @@ $(BUILD)/%: src/%
 	cp -R $</* $@
 
 # From no archive: zip would keep the files an earlier one holds and this build doesn't.
-dist/%.zip dist/%.xpi: extension
+$(DIST)/%.zip $(DIST)/%.xpi: extension
 	rm -f $@
 	cd $(BUILD) && find . -not -path '*/\.*' -type f | zip -q -@ $(abspath $@)
 
@@ -142,22 +145,22 @@ SOURCE_PATHS := packages/annotator/extension \
 
 .PHONY: source
 source:
-	@mkdir -p dist
+	@mkdir -p $(DIST)
 	@cd $(REPO_ROOT) && test -z "$$(git status --porcelain -- $(SOURCE_PATHS) $(CLIENT))" || \
 		(echo "Commit the extension's and the client's changes first: its source archive is the last commit's." && exit 1)
-	rm -rf dist/source dist/annotator-extension-source.zip && mkdir -p dist/source
-	cd $(REPO_ROOT) && git archive HEAD -- $(SOURCE_PATHS) | tar -x -C $(abspath dist/source)
+	rm -rf $(DIST)/source $(DIST)/annotator-extension-source.zip && mkdir -p $(DIST)/source
+	cd $(REPO_ROOT) && git archive HEAD -- $(SOURCE_PATHS) | tar -x -C $(abspath $(DIST)/source)
 	cd $(REPO_ROOT) && git -C $(CLIENT) archive --prefix=$(CLIENT)/ "$$(git rev-parse HEAD:$(CLIENT))" | \
-		tar -x -C $(abspath dist/source)
-	cd dist/source && zip -q -r -X ../annotator-extension-source.zip .
-	rm -rf dist/source
+		tar -x -C $(abspath $(DIST)/source)
+	cd $(DIST)/source && zip -q -r -X ../annotator-extension-source.zip .
+	rm -rf $(DIST)/source
 
 .PHONY: sign
 sign: extension source
 	@test -n "$$WEB_EXT_API_KEY" -a -n "$$WEB_EXT_API_SECRET" || \
 		(echo "Set WEB_EXT_API_KEY and WEB_EXT_API_SECRET, addons.mozilla.org's API key and secret." && exit 1)
-	node_modules/.bin/web-ext sign --source-dir $(BUILD) --artifacts-dir dist \
-		--channel unlisted --upload-source-code dist/annotator-extension-source.zip
+	node_modules/.bin/web-ext sign --source-dir $(BUILD) --artifacts-dir $(DIST) \
+		--channel unlisted --upload-source-code $(DIST)/annotator-extension-source.zip
 
 .PHONY: lint
 lint: node_modules/.uptodate $(BUILD)/settings.json

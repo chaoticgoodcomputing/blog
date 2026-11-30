@@ -6,7 +6,7 @@ import { nodeResolve } from '@rollup/plugin-node-resolve';
 export default {
   input: 'src/background/index.ts',
   output: {
-    file: 'dist/unpacked/extension.bundle.js',
+    file: '../../../dist/annotator-extension/unpacked/extension.bundle.js',
     format: 'iife',
 
     // A source map beside the bundle, which the bundle doesn't name, for tools/third-party.js to
