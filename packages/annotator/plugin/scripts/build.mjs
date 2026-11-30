@@ -53,6 +53,7 @@ const tesseractData = ocrPackageDir("@tesseract.js-data/eng")
 
 function copyAssets() {
   const clientBuild = path.join(hypothesis, "build")
+  const clientTests = /^scripts[\\/](test-inputs|tests\.bundle)\./
   copy([
     [path.join(root, "manifest.json"), "manifest.json"],
     [path.join(root, "styles.css"), "styles.css"],
@@ -60,10 +61,11 @@ function copyAssets() {
     [path.join(root, "NOTICE.md"), "NOTICE.md"],
     [path.join(root, "licenses"), "licenses"],
     ...["viewer.html", "sidebar.html"].map((page) => [path.join(root, "frames", page), `frames/${page}`]),
-    // The client, with its license; not its source maps, which are most of its size.
+    // The client, with its license; not its source maps, which are most of its size, nor its tests,
+    // which its test run leaves in its build.
     ...fs
       .readdirSync(clientBuild, { recursive: true })
-      .filter((file) => !file.endsWith(".map") && fs.statSync(path.join(clientBuild, file)).isFile())
+      .filter((file) => !file.endsWith(".map") && !clientTests.test(file) && fs.statSync(path.join(clientBuild, file)).isFile())
       .map((file) => [path.join(clientBuild, file), `frames/hypothesis/build/${file}`]),
     [path.join(hypothesis, "LICENSE"), "frames/hypothesis/LICENSE"],
     // PDF.js: the worker, the viewer's styles and images, and the data a document may need. Each

@@ -80,6 +80,8 @@ $(BUILD)/manifest.json: src/manifest.json.mustache $(BUILD)/settings.json
 $(BUILD)/client/build: node_modules/hypothesis/build/manifest.json
 	@mkdir -p $@
 	cp -R node_modules/hypothesis/build/* $@
+	@# The client's tests, which its test run leaves in its build.
+	rm -f $@/scripts/test-inputs.js $@/scripts/tests.bundle.*
 	@# The client's license, which its BSD 2-Clause terms ask a build to carry (NOTICE.md).
 	cp node_modules/hypothesis/LICENSE $(dir $@)LICENSE
 	@# Replace boot template with extension-specific URLs.
@@ -117,7 +119,9 @@ $(BUILD)/%: src/%
 	@mkdir -p $@
 	cp -R $</* $@
 
+# From no archive: zip would keep the files an earlier one holds and this build doesn't.
 dist/%.zip dist/%.xpi: extension
+	rm -f $@
 	cd $(BUILD) && find . -not -path '*/\.*' -type f | zip -q -@ $(abspath $@)
 
 ################################################################################
