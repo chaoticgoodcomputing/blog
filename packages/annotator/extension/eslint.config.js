@@ -7,7 +7,6 @@ export default defineConfig(
   globalIgnores([
     '.yalc/**/*',
     '.yarn/**/*',
-    'build/**/*',
     'dist/**/*',
     '**/vendor/**/*.js',
     '**/coverage/**/*',

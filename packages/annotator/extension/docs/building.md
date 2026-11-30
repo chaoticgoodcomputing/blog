@@ -68,7 +68,7 @@ That should do it!
 
 ## Loading an extension into Chrome
 
-Once you've built the extension, you will be able to load the `build/` directory
+Once you've built the extension, you will be able to load the `dist/unpacked/` directory
 as an unpacked extension:
 
 1.  Go to `chrome://extensions/` in Chrome.
@@ -78,4 +78,4 @@ as an unpacked extension:
     without the real one installed.
 1.  Tick **Developer mode**.
 1.  Click **Load unpacked extension**.
-1.  Browse to the `build/` directory where the extension was built and select it.
+1.  Browse to the `dist/unpacked/` directory where the extension was built and select it.

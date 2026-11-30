@@ -13,7 +13,7 @@ export type Settings = {
 };
 
 // nb. This will error if the build has not been run yet.
-import rawSettings from '../../build/settings.json';
+import rawSettings from '../../dist/unpacked/settings.json';
 
 /**
  * Configuration data for the extension.

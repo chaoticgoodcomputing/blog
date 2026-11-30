@@ -2,6 +2,8 @@
 SETTINGS_FILE := settings/firefox-local.json
 # The fork's: 1 for a debug build, which posts its log to the service (src/background/debug-log.ts).
 DEBUG_LOG :=
+# The unpacked extension, as a browser loads it. Beside it in dist/ are its archives.
+BUILD := dist/unpacked
 
 ROLLUP := node_modules/.bin/rollup
 ESLINT := node_modules/.bin/eslint
@@ -34,21 +36,21 @@ dev: node_modules/.uptodate
 .PHONY: clean
 clean:
 	rm -f node_modules/.uptodate
-	rm -rf build/*
 	rm -rf dist/*
 
-# Empties build/ alone, keeping dist/: a signed .xpi there can't be made again
+# Removes the unpacked extension alone, keeping the rest of dist/: a signed .xpi can't be made again
 # at the same version.
 .PHONY: clean-build
 clean-build:
-	rm -rf build/*
+	rm -rf $(BUILD)
 
 ################################################################################
 
-# The `build/settings.json` target is always rebuilt in case the value of
+# The `$(BUILD)/settings.json` target is always rebuilt in case the value of
 # `SETTINGS_FILE` changed, but the output file is only updated if needed.
 .PHONY: force
-build/settings.json: force
+$(BUILD)/settings.json: force
+	@mkdir -p $(dir $@)
 	DEBUG_LOG=$(DEBUG_LOG) tools/settings.js $(SETTINGS_FILE) > $@.tmp
 	rsync --checksum $@.tmp $@
 	rm $@.tmp
@@ -56,26 +58,26 @@ build/settings.json: force
 EXTENSION_SRC := pdfjs help images options
 
 .PHONY: extension
-extension: build/extension.bundle.js
-extension: build/manifest.json
-extension: build/client/build
-extension: build/client/app.html
-extension: build/client/sidebar-api-relay.js
-extension: build/client/sidebar-debug-log.js
-extension: build/client/notebook.html
-extension: build/client/profile.html
-extension: build/unload-client.js
-extension: build/LICENSE
-extension: build/NOTICE.md
-extension: build/licenses
-extension: build/pdfjs-init.js
-extension: $(addprefix build/,$(EXTENSION_SRC))
+extension: $(BUILD)/extension.bundle.js
+extension: $(BUILD)/manifest.json
+extension: $(BUILD)/client/build
+extension: $(BUILD)/client/app.html
+extension: $(BUILD)/client/sidebar-api-relay.js
+extension: $(BUILD)/client/sidebar-debug-log.js
+extension: $(BUILD)/client/notebook.html
+extension: $(BUILD)/client/profile.html
+extension: $(BUILD)/unload-client.js
+extension: $(BUILD)/LICENSE
+extension: $(BUILD)/NOTICE.md
+extension: $(BUILD)/licenses
+extension: $(BUILD)/pdfjs-init.js
+extension: $(addprefix $(BUILD)/,$(EXTENSION_SRC))
 
-build/extension.bundle.js: src/background/*.ts rollup.config.js build/settings.json
+$(BUILD)/extension.bundle.js: src/background/*.ts rollup.config.js $(BUILD)/settings.json
 	$(ROLLUP) -c rollup.config.js
-build/manifest.json: src/manifest.json.mustache build/settings.json
-	$(MUSTACHE) build/settings.json $< > $@
-build/client/build: node_modules/hypothesis/build/manifest.json
+$(BUILD)/manifest.json: src/manifest.json.mustache $(BUILD)/settings.json
+	$(MUSTACHE) $(BUILD)/settings.json $< > $@
+$(BUILD)/client/build: node_modules/hypothesis/build/manifest.json
 	@mkdir -p $@
 	cp -R node_modules/hypothesis/build/* $@
 	@# The client's license, which its BSD 2-Clause terms ask a build to carry (NOTICE.md).
@@ -86,37 +88,37 @@ build/client/build: node_modules/hypothesis/build/manifest.json
 	@# We can't leave the client manifest in the build or the Chrome Web Store
 	@# will complain.
 	rm $@/manifest.json
-build/client/app.html: src/sidebar-app.html.mustache build/client build/settings.json
-	tools/template-context-app.js build/settings.json | $(MUSTACHE) - $< >$@
-build/client/sidebar-api-relay.js: src/sidebar-api-relay.js build/client/build
+$(BUILD)/client/app.html: src/sidebar-app.html.mustache $(BUILD)/client $(BUILD)/settings.json
+	tools/template-context-app.js $(BUILD)/settings.json | $(MUSTACHE) - $< >$@
+$(BUILD)/client/sidebar-api-relay.js: src/sidebar-api-relay.js $(BUILD)/client/build
 	cp $< $@
-build/client/sidebar-debug-log.js: src/sidebar-debug-log.js build/client/build
+$(BUILD)/client/sidebar-debug-log.js: src/sidebar-debug-log.js $(BUILD)/client/build
 	cp $< $@
-build/client/notebook.html: build/client/app.html
+$(BUILD)/client/notebook.html: $(BUILD)/client/app.html
 	cp $< $@
-build/client/profile.html: build/client/app.html
+$(BUILD)/client/profile.html: $(BUILD)/client/app.html
 	cp $< $@
 # The extension's own license, which its BSD 2-Clause terms ask a build to carry, and where it came from.
-build/LICENSE: LICENSE
+$(BUILD)/LICENSE: LICENSE
 	cp $< $@
-build/NOTICE.md: NOTICE.md
+$(BUILD)/NOTICE.md: NOTICE.md
 	cp $< $@
 # The notices of the packages the bundles hold (licenses/): fails if a bundle holds one without.
-.PHONY: build/licenses
-build/licenses: build/extension.bundle.js build/client/build
+.PHONY: $(BUILD)/licenses
+$(BUILD)/licenses: $(BUILD)/extension.bundle.js $(BUILD)/client/build
 	node tools/third-party.js check
-build/unload-client.js: src/unload-client.js
+$(BUILD)/unload-client.js: src/unload-client.js
 	cp $< $@
-build/pdfjs-%.js: src/pdfjs-%.js
+$(BUILD)/pdfjs-%.js: src/pdfjs-%.js
 	cp $< $@
-build/pdfjs: src/vendor/pdfjs
+$(BUILD)/pdfjs: src/vendor/pdfjs
 	cp -R $< $@
-build/%: src/%
+$(BUILD)/%: src/%
 	@mkdir -p $@
 	cp -R $</* $@
 
 dist/%.zip dist/%.xpi: extension
-	cd build && find . -not -path '*/\.*' -type f | zip -q -@ $(abspath $@)
+	cd $(BUILD) && find . -not -path '*/\.*' -type f | zip -q -@ $(abspath $@)
 
 ################################################################################
 # Signing, by Mozilla, for the fork's own installs: unlisted, never on
@@ -150,11 +152,11 @@ source:
 sign: extension source
 	@test -n "$$WEB_EXT_API_KEY" -a -n "$$WEB_EXT_API_SECRET" || \
 		(echo "Set WEB_EXT_API_KEY and WEB_EXT_API_SECRET, addons.mozilla.org's API key and secret." && exit 1)
-	node_modules/.bin/web-ext sign --source-dir build --artifacts-dir dist \
+	node_modules/.bin/web-ext sign --source-dir $(BUILD) --artifacts-dir dist \
 		--channel unlisted --upload-source-code dist/annotator-extension-source.zip
 
 .PHONY: lint
-lint: node_modules/.uptodate build/settings.json
+lint: node_modules/.uptodate $(BUILD)/settings.json
 	$(ESLINT) .
 	pnpm run typecheck
 

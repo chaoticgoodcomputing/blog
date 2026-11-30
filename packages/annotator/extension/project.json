@@ -1,7 +1,7 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "name": "annotator-extension",
-  "//": "The Annotator extension, a hard fork of hypothesis/browser-extension (NOTICE.md): Hypothesis's own client in the browser, against a Hypothesis service of the settings' choosing, built by upstream's Makefile into build/. Its targets share build/, so none runs beside another (`parallelism: false`).",
+  "//": "The Annotator extension, a hard fork of hypothesis/browser-extension (NOTICE.md): Hypothesis's own client in the browser, against a Hypothesis service of the settings' choosing, built by upstream's Makefile into dist/unpacked/, and its tests into dist/test/. Its targets share dist/, so none runs beside another (`parallelism: false`).",
   "root": "packages/annotator/extension",
   "sourceRoot": "packages/annotator/extension/src",
   "projectType": "application",
@@ -10,7 +10,7 @@
   ],
   "targets": {
     "build": {
-      "//": "build/: the unpacked extension, for Firefox and Zen by default, against the service on 127.0.0.1 (settings/firefox-local.json). `-c chrome` builds for Chromium. From an empty build/: make compares times to the second on macOS, so a build for one browser just after one for another would keep the other's files. `-c firefox-debug` or `-c chrome-debug` builds one that posts its log to the service, which Obsidian's console shows (src/background/debug-log.ts); never one to package or sign.",
+      "//": "dist/unpacked/: the unpacked extension, for Firefox and Zen by default, against the service on 127.0.0.1 (settings/firefox-local.json). `-c chrome` builds for Chromium. From an empty dist/unpacked/: make compares times to the second on macOS, so a build for one browser just after one for another would keep the other's files. `-c firefox-debug` or `-c chrome-debug` builds one that posts its log to the service, which Obsidian's console shows (src/background/debug-log.ts); never one to package or sign. Its output is dist/unpacked alone, never dist/: Nx clears an output before it restores it, and a signed .xpi can't be made again.",
       "executor": "nx:run-commands",
       "cache": true,
       "inputs": [
@@ -21,7 +21,7 @@
         }
       ],
       "outputs": [
-        "{projectRoot}/build"
+        "{projectRoot}/dist/unpacked"
       ],
       "defaultConfiguration": "firefox",
       "options": {
@@ -52,7 +52,7 @@
       ]
     },
     "dev": {
-      "//": "Rebuilds build/ on every change to src/ or the client (upstream's gulp watch), for Firefox and Zen.",
+      "//": "Rebuilds dist/unpacked/ on every change to src/ or the client (upstream's gulp watch), for Firefox and Zen.",
       "executor": "nx:run-commands",
       "continuous": true,
       "options": {
@@ -69,18 +69,18 @@
       ]
     },
     "run": {
-      "//": "Run by hand: opens Zen with build/ installed as a temporary add-on, in a fresh profile web-ext throws away on exit, never the user's own. `--firefox=firefox` opens Firefox instead.",
+      "//": "Run by hand: opens Zen with dist/unpacked/ installed as a temporary add-on, in a fresh profile web-ext throws away on exit, never the user's own. `--firefox=firefox` opens Firefox instead.",
       "executor": "nx:run-commands",
       "dependsOn": [
         "build"
       ],
       "options": {
-        "command": "pnpm exec web-ext run --source-dir build --firefox=/Applications/Zen.app/Contents/MacOS/zen",
+        "command": "pnpm exec web-ext run --source-dir dist/unpacked --firefox=/Applications/Zen.app/Contents/MacOS/zen",
         "cwd": "{projectRoot}"
       }
     },
     "package": {
-      "//": "dist/annotator-extension.xpi: the extension, built again from an empty build/ (the tests write theirs there), zipped, unsigned. Release Firefox and Zen install an add-on for good only once Mozilla has signed it (`sign`).",
+      "//": "dist/annotator-extension.xpi: the extension, built again from an empty dist/unpacked/, zipped, unsigned. Release Firefox and Zen install an add-on for good only once Mozilla has signed it (`sign`).",
       "executor": "nx:run-commands",
       "options": {
         "command": "make clean-build && make dist/annotator-extension.xpi SETTINGS_FILE=settings/firefox-local.json && echo \"\\nInstall $(pwd)/dist/annotator-extension.xpi from about:addons (gear menu, Install Add-on From File).\"",
@@ -133,7 +133,7 @@
         "build"
       ],
       "options": {
-        "command": "pnpm exec web-ext lint --source-dir build",
+        "command": "pnpm exec web-ext lint --source-dir dist/unpacked",
         "cwd": "{projectRoot}"
       },
       "parallelism": false

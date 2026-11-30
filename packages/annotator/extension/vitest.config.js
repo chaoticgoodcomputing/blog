@@ -19,7 +19,7 @@ export default defineConfig({
 
     include: [
       // Test bundle
-      './build/tests.bundle.js',
+      './dist/test/tests.bundle.js',
     ],
 
     coverage: {

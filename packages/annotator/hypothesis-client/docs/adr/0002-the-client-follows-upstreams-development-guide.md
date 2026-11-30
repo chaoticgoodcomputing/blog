@@ -30,6 +30,9 @@ That means, in the client:
 - **Its conventions, not ours.** Upstream's code style, its tests in its own suite, its commit
   messages, and its comments in its own voice: this repository's prose conventions, its
   `CONTEXT.md` vocabulary and its agents' writing rules stop at the client's edge.
+- **Its build, where upstream puts it.** The client builds into `client/build/`, not a `dist/`, as
+  this repository's other projects do: the paths are upstream's and its build tool's. The plugin
+  and the extension take the build from there into their own `dist/`.
 
 What drives the client from outside it, the project (`project.json`, `scripts/`, `docs/`), is this
 repository's, and follows this repository's conventions. Where the two meet, as in a fork change's
@@ -52,6 +55,7 @@ it is pushed (`../../CONTEXT.md`, **Client review**).
 
 ## Changelog
 
+- **2026-11-30**: The client's build stays in `client/build/`.
 - **2026-11-27**: The client is a submodule, not a subtree; changes to it are reviewed apart
   from this repository.
 - **2026-11-27**: Recorded.

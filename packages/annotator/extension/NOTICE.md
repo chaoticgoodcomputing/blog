@@ -36,7 +36,7 @@ cover it.
 
 ## Third-party components
 
-The extension, as built (`build/`, and `dist/`'s zip of it), carries other people's work under
+The extension, as built (`dist/unpacked/`, and `dist/`'s zip of it), carries other people's work under
 their own licenses.
 
 | Component | In the build | License | Notice |

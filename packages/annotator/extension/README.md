@@ -30,7 +30,7 @@ browser extension by running:
 
     make build
 
-Once this is done you should be able to load the `build/` directory as an
+Once this is done you should be able to load the `dist/unpacked/` directory as an
 unpacked extension.
 
 The extension code has a test suite, which you can run using:

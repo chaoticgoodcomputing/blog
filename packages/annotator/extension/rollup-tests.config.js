@@ -17,7 +17,7 @@ export const excludeFromCoverage = [
 export default {
   input: ['tests/bootstrap.js', ...glob.sync('tests/**/*-test.js')],
   output: {
-    file: 'build/tests.bundle.js',
+    file: 'dist/test/tests.bundle.js',
     format: 'es',
     sourcemap: true,
   },
@@ -26,7 +26,7 @@ export default {
     alias({
       entries: [
         {
-          find: '../../build/settings.json',
+          find: '../../dist/unpacked/settings.json',
           replacement: '../../tests/settings.json',
         },
       ],
