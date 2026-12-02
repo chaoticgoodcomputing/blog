@@ -86,6 +86,7 @@ export const tags: TagDictionary = {
   private: { color: red, icon: "mdi:lock" },
   projects: { color: "light-dark( #CC0000, #DD0000)", icon: "mdi:source-branch" },
   "projects/dayjob": { icon: "mdi:vote" },
+  "projects/agile-cert": { icon: "mdi:weather-windy" },
   "projects/flowthru": { icon: "mdi:graph-outline" },
   "projects/games": { icon: "custom:d20" },
   "projects/games/magic-atlas": { icon: "mdi:cards-outline" },

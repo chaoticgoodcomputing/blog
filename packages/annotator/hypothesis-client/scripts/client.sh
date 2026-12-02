@@ -93,8 +93,8 @@ case "$command" in
     upstream_git fetch --no-tags upstream "refs/tags/$tag:refs/tags/$tag"
     client_git checkout "$BRANCH"
     client_git rebase "$tag"
-    echo "Rebased $BRANCH onto $tag. Set client/package.json's version to match, as upstream's"
-    echo "release does, then commit the repository's new pointer to the client (git:commit)."
+    echo "Rebased $BRANCH onto $tag. Set the build's HYPOTHESIS_VERSION (project.json) to match,"
+    echo "then commit the repository's new pointer to the client (git:commit)."
     ;;
 
   commit)

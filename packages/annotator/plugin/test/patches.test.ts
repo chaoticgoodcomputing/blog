@@ -11,9 +11,12 @@ import { test } from "node:test"
 const require = createRequire(import.meta.url)
 const bundle = fs.readFileSync(path.join(path.dirname(require.resolve("hypothesis/package.json")), "build/scripts/sidebar.bundle.js"), "utf8")
 
-test("the sidebar's Markdown renderer defers to the plugin's hook, once", () => {
-  const hook = "if(window.__annotatorRenderMarkdown)return window.__annotatorRenderMarkdown(e);"
-  assert.equal(bundle.split(hook).length - 1, 1)
-  // At the start of the function after the one `"{math:"`, which is the renderer.
-  assert.match(bundle, /"\{math:"\+e\.toString\(\)\+"\}"\}function [A-Za-z_$][\w$]*\(e\)\{if\(window\.__annotatorRenderMarkdown\)/)
+test("the sidebar's Markdown renderer defers to the plugin's hook, once, sanitizing what it renders", () => {
+  assert.equal(bundle.split("window.__annotatorRenderMarkdown(e)").length - 1, 1)
+  // At the start of the function after the one `"{math:"`, which is the renderer, and through the
+  // renderer's own sanitizer.
+  assert.match(
+    bundle,
+    /"\{math:"\+e\.toString\(\)\+"\}"\}function [A-Za-z_$][\w$]*\(e\)\{if\(window\.__annotatorRenderMarkdown\)return [A-Za-z_$][\w$]*\.sanitize\(window\.__annotatorRenderMarkdown\(e\),/,
+  )
 })
