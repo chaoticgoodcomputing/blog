@@ -1,5 +1,5 @@
-// The end-to-end suite's server: the built plugin's pages (dist/frames, from `build`) under
-// /frames/, its OCR worker's files (dist/ocr) under /ocr/, the harness page that stands in for
+// The end-to-end suite's server: the built plugin's pages (frames/ of the build, the repository's dist/annotator/) under
+// /frames/, its OCR worker's files (its ocr/) under /ocr/, the harness page that stands in for
 // Obsidian at /, and the fixture PDFs: the plugin's, and pdf-ocr's scanned one. The harness is
 // opened at localhost and reads the pages' files at 127.0.0.1, another origin, as Obsidian's window
 // reads the plugin's folder at an `app://` origin of its own.
@@ -15,12 +15,13 @@ import { fixturePdf } from "./fixture-pdf.mjs"
 import { scannedPdf } from "../../../pdf-ocr/test/fixture-pdf.ts"
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const frames = path.join(root, "dist", "frames")
-const ocr = path.join(root, "dist", "ocr")
+const build = path.join(root, "..", "..", "..", "dist", "annotator")
+const frames = path.join(build, "frames")
+const ocr = path.join(build, "ocr")
 const port = Number(process.argv[2] ?? 4317)
 
 if (!fs.existsSync(path.join(frames, "viewer.html"))) {
-  console.error("No build in dist/: build the plugin first.")
+  console.error(`No build in ${build}: build the plugin first.`)
   process.exit(1)
 }
 

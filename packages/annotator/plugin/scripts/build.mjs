@@ -1,4 +1,4 @@
-// Builds the plugin into dist/, laid out as its folder in a vault is:
+// Builds the plugin into the repository's dist/annotator/, laid out as its folder in a vault is:
 //
 //   main.js, manifest.json,    the plugin, as Obsidian loads one (src/main.ts, bundled), and
 //   styles.css                 its styles in Obsidian
@@ -22,7 +22,8 @@ import { gunzipSync } from "node:zlib"
 import esbuild from "esbuild"
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const dist = path.join(root, "dist")
+// The repository's dist/, where every project's build goes, this one's in a folder of its own.
+const dist = path.join(root, "..", "..", "..", "dist", "annotator")
 const frames = path.join(dist, "frames")
 const watch = process.argv.includes("--watch")
 const require = createRequire(path.join(root, "package.json"))
@@ -34,7 +35,7 @@ const packageDir = (name) => path.dirname(require.resolve(`${name}/package.json`
 // Node's own modules too: the plugin is desktop only, and Obsidian's Node has them (src/server.ts).
 const provided = ["obsidian", "electron", "@codemirror/*", "@lezer/*", "node:*"]
 
-/** Copies files and folders into dist/, as [from, to] pairs, `to` relative to dist/. */
+/** Copies files and folders into the build, as [from, to] pairs, `to` relative to it. */
 function copy(pairs) {
   for (const [from, to] of pairs) {
     const target = path.join(dist, to)

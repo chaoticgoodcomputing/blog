@@ -1,7 +1,7 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "name": "annotator",
-  "//": "The Annotator, a hard fork of elias-sundqvist/obsidian-annotator (NOTICE.md): the Obsidian plugin, built with esbuild into dist/.",
+  "//": "The Annotator, a hard fork of elias-sundqvist/obsidian-annotator (NOTICE.md): the Obsidian plugin, built with esbuild into the repository's dist/annotator/.",
   "root": "packages/annotator/plugin",
   "sourceRoot": "packages/annotator/plugin/src",
   "projectType": "application",
@@ -10,7 +10,7 @@
   ],
   "targets": {
     "build": {
-      "//": "dist/: main.js and manifest.json, as Obsidian loads a plugin (scripts/build.mjs).",
+      "//": "dist/annotator/: main.js and manifest.json, as Obsidian loads a plugin (scripts/build.mjs).",
       "executor": "nx:run-commands",
       "cache": true,
       "inputs": [
@@ -21,7 +21,7 @@
         }
       ],
       "outputs": [
-        "{projectRoot}/dist"
+        "{workspaceRoot}/dist/annotator"
       ],
       "options": {
         "command": "pnpm run build",
@@ -37,7 +37,7 @@
       ]
     },
     "dev": {
-      "//": "Rebuilds dist/ on every change, unminified, with inline source maps.",
+      "//": "Rebuilds dist/annotator/ on every change, unminified, with inline source maps.",
       "executor": "nx:run-commands",
       "continuous": true,
       "options": {
@@ -94,7 +94,7 @@
       }
     },
     "install": {
-      "//": "Run by hand, never by a build: copies dist/ into content/.obsidian/plugins/obsidian-annotator, which git ignores, keeping the plugin's settings (data.json). `--vault=<path>` installs into another vault (scripts/install-in-vault.mjs).",
+      "//": "Run by hand, never by a build: copies dist/annotator/ into content/.obsidian/plugins/obsidian-annotator, which git ignores, keeping the plugin's settings (data.json). `--vault=<path>` installs into another vault (scripts/install-in-vault.mjs).",
       "executor": "nx:run-commands",
       "dependsOn": [
         "build"

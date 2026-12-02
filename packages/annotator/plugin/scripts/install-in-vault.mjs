@@ -1,4 +1,4 @@
-// Installs the build, dist/, as a vault's copy of the plugin: into <vault>/.obsidian/plugins/<id>/,
+// Installs the build, the repository's dist/annotator/, as a vault's copy of the plugin: into <vault>/.obsidian/plugins/<id>/,
 // <id> being manifest.json's. Every file of the build replaces the one there; what else the folder
 // holds stays, data.json among it, which is the plugin's settings. Obsidian picks the new build up
 // when the plugin is next loaded: restart Obsidian, or turn the plugin off and on.
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const dist = path.join(root, "dist")
+const dist = path.join(root, "..", "..", "..", "dist", "annotator")
 const { values } = parseArgs({ options: { vault: { type: "string" } } })
 const vault = path.resolve(values.vault ?? path.join(root, "..", "..", "..", "content"))
 

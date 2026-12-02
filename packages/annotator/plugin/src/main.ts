@@ -164,7 +164,7 @@ export default class AnnotatorPlugin extends Plugin {
     }
   }
 
-  /** The OCR worker's files, from the plugin's folder (dist/ocr/, and PDF.js's worker). */
+  /** The OCR worker's files, from the plugin's folder (its ocr/, and PDF.js's worker). */
   private async ocrFiles(): Promise<OcrFiles> {
     const adapter = this.app.vault.adapter
     const dir = this.manifest.dir

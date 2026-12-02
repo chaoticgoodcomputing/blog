@@ -7,13 +7,13 @@ import type { OcrMessage, OcrRequest } from "../frames/ocr-worker.ts"
 
 /** The worker's files, as their contents: workers start only from `blob:` addresses of the window's own origin. */
 export interface OcrFiles {
-  /** The worker's script (dist/ocr/ocr-worker.js). */
+  /** The worker's script (ocr/ocr-worker.js in the plugin's folder). */
   worker: string
-  /** The engine's build (dist/ocr/tesseract-core-simd-lstm.wasm.js). */
+  /** The engine's build (ocr/tesseract-core-simd-lstm.wasm.js). */
   core: string
-  /** The language's data, unzipped (dist/ocr/eng.traineddata). */
+  /** The language's data, unzipped (ocr/eng.traineddata). */
   data: Uint8Array
-  /** PDF.js's worker (dist/frames/pdfjs/build/pdf.worker.min.mjs). */
+  /** PDF.js's worker (frames/pdfjs/build/pdf.worker.min.mjs). */
   pdfWorker: string
 }
 

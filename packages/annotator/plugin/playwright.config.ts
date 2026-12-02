@@ -1,6 +1,6 @@
 // The end-to-end suite: Hypothesis's own client in the plugin's pages, in Chromium, against the
 // fake service, with a harness page in Obsidian's place (e2e/harness). It needs the build in
-// dist/, which the Nx target builds first.
+// the repository's dist/annotator/, which the Nx target builds first.
 
 import { defineConfig, devices } from "@playwright/test"
 

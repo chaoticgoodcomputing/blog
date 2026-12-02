@@ -31,7 +31,7 @@ is not licensed by it.
 
 ## Third-party components
 
-The plugin, as built (`dist/`, and a vault's copy of it), carries other people's work under their
+The plugin, as built (the repository's `dist/annotator/`, and a vault's copy of it), carries other people's work under their
 own licenses. The build copies each one's notices beside it.
 
 | Component | In the build | License | Notice |
