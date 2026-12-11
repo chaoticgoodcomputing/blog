@@ -1,6 +1,6 @@
 {
   "name": "@chaoticgoodcomputing/annotator-extension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "A hard fork of Hypothesis's browser extension (hypothesis/browser-extension): annotate the web with Hypothesis's own client, against a Hypothesis service of the user's choosing.",
