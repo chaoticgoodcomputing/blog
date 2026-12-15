@@ -190,6 +190,11 @@
   margin-right: 0.4rem;
 }
 
+/* A shortcode's icon sits on the line as a letter does, its foot on the baseline's descent. */
+.prose svg.shortcode {
+  vertical-align: -0.125em;
+}
+
 .prose .callout-fold {
   margin-left: 0.4rem;
 }

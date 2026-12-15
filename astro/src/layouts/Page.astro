@@ -6,6 +6,10 @@
 // content, and what follows the body under it: its connections, its links and its discussion in one
 // carousel.
 //
+// On a desktop the graph column is collapsed to a rail, each of its parts an icon
+// (SidebarRail.astro), until the reader points at it or moves focus into it: then it is drawn whole,
+// over the note, until the pointer leaves it.
+//
 // The window is the one scroll: the graph column stays in view beside the note. On a
 // phone or a tablet the graph column is a menu instead, opened from a bar over the note, which
 // comes in from the left: a popover, so the browser closes it on Escape or a tap outside it, and a
@@ -22,6 +26,7 @@ import SchemeSwitch from "../components/SchemeSwitch.astro"
 import LocalGraph from "../components/LocalGraph.astro"
 import SiteFooter from "../components/SiteFooter.astro"
 import TrailNavigation from "../components/TrailNavigation.astro"
+import SidebarRail from "../components/SidebarRail.astro"
 
 import ArticleTitle from "../components/ArticleTitle.astro"
 import ShareLinks from "../components/ShareLinks.astro"
@@ -71,6 +76,7 @@ const entry = on("note", "annotation") && page.note !== undefined && !page.note.
       <footer role="contentinfo">
         <SiteFooter />
       </footer>
+      <SidebarRail />
     </aside>
 
     <TrailNavigation />
@@ -173,6 +179,41 @@ const entry = on("note", "annotation") && page.note !== undefined && !page.note.
   .graph-column > footer {
     padding: 1rem 1.25rem 1.25rem;
     border-top: 1px solid var(--lightgray);
+  }
+
+  /* A desktop's: the graph column collapsed to a rail. The column keeps its whole width, so the
+     graph is drawn at the size it is shown at, and is clipped to the rail's, with the rail over it.
+     Pointed at, or with focus in it, it is drawn whole, over the note: the rail's track is all the
+     room the page gives it. */
+  @media (width >= 1000px) {
+    .page {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+
+    .graph-column {
+      z-index: 2;
+      width: 22rem;
+      clip-path: inset(0 calc(100% - 4.5rem) 0 0);
+    }
+
+    .graph-column > :global(.rail) {
+      position: absolute;
+      inset: 0 auto 0 0;
+      z-index: 2;
+      box-sizing: border-box;
+      width: 4.5rem;
+      border-right: 1px solid var(--lightgray);
+      background: var(--light);
+    }
+
+    .graph-column:is(:hover, :focus-within) {
+      clip-path: none;
+      box-shadow: 0 0 2rem var(--shadow);
+    }
+
+    .graph-column:is(:hover, :focus-within) > :global(.rail) {
+      display: none;
+    }
   }
 
   /* The note: its text as wide as reads well, --noteWidth (global.css), in the middle of the room it
@@ -301,6 +342,10 @@ const entry = on("note", "annotation") && page.note !== undefined && !page.note.
     }
 
     .graph-column:not(:popover-open) {
+      display: none;
+    }
+
+    .graph-column > :global(.rail) {
       display: none;
     }
 

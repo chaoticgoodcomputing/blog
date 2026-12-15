@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test"
 import { graph as settings } from "../../site.config.ts"
 import { events } from "../analytics.ts"
-import { expect, expectAt, test } from "../site.ts"
+import { expect, expectAt, openGraphColumn, test } from "../site.ts"
 
 // The fixture vault's local-graph/ notes: a hub tagged `engineering/ai` that links to a spoke and to
 // a private page, a spoke tagged `horticulture` that links on to a far note, and a note that links
@@ -122,6 +122,7 @@ test("left out, a private page is not in the local graph", async ({ page }) => {
 
 test("following a node is recorded as a navigation from the local graph", async ({ page }) => {
   await page.goto(hub)
+  await openGraphColumn(page)
   const node = await nodePosition(page, "Spoke")
   await page.mouse.click(node.x, node.y)
   await expectAt(page, "/local-graph/spoke")
@@ -148,6 +149,7 @@ test.describe("on a high-density screen, where a rim is wide enough to have pixe
 
     await page.emulateMedia({ colorScheme: "light" })
     await page.goto(hub)
+    await openGraphColumn(page)
     const ai = await nodePosition(page, "#ai")
     // The pointer on the graph, which draws a node off the trail in colour.
     await page.mouse.move(ai.x, ai.y)
@@ -170,6 +172,7 @@ test.describe("on a high-density screen, where a rim is wide enough to have pixe
     const engineering = [0x00, 0x70, 0xcc]
     await page.emulateMedia({ colorScheme: "light" })
     await page.goto(hub)
+    await openGraphColumn(page)
     const ai = await nodePosition(page, "#ai")
     const around = { ...ai, radius: 20 }
     await expect.poll(() => pixelsLike(canvas(page), engineering, around)).toBe(0)
@@ -179,9 +182,9 @@ test.describe("on a high-density screen, where a rim is wide enough to have pixe
     await page.mouse.move(ai.x, ai.y)
     await expect.poll(() => pixelsLike(canvas(page), engineering, around)).toBeGreaterThan(20)
 
-    // Off it again: grayscale again.
+    // Off it again, onto the graph column's header: grayscale again.
     const box = (await canvas(page).boundingBox())!
-    await page.mouse.move(box.x > 40 ? box.x - 20 : box.x + box.width + 20, box.y + box.height / 2)
+    await page.mouse.move(box.x + box.width / 2, box.y - 20)
     await expect.poll(() => pixelsLike(canvas(page), engineering, around)).toBe(0)
   })
 
@@ -193,6 +196,7 @@ test.describe("on a high-density screen, where a rim is wide enough to have pixe
     const light = [0xfa, 0xf8, 0xf8]
     await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" })
     await page.goto(hub)
+    await openGraphColumn(page)
     const at = await nodePosition(page, "Hub")
     const boxes = async () =>
       (await pixelsLike(canvas(page), light)) - (await pixelsLike(canvas(page), light, { ...at, radius: 20 }))
@@ -202,9 +206,9 @@ test.describe("on a high-density screen, where a rim is wide enough to have pixe
     await page.mouse.move(at.x, at.y)
     await expect.poll(boxes).toBeGreaterThan(20)
 
-    // Off it again: no label.
+    // Off it again, onto the graph column's header: no label.
     const box = (await canvas(page).boundingBox())!
-    await page.mouse.move(box.x > 40 ? box.x - 20 : box.x + box.width + 20, box.y + box.height / 2)
+    await page.mouse.move(box.x + box.width / 2, box.y - 20)
     await expect.poll(boxes).toBe(0)
   })
 })

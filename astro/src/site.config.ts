@@ -23,6 +23,7 @@ import type {
   ListsConfig,
   PostListingConfig,
   SeoConfig,
+  ShortcodeDictionary,
   SiteConfig,
   TagDictionary,
   TagListConfig,
@@ -32,6 +33,7 @@ import type {
 
 export const site: SiteConfig = {
   title: "Chaotic Good Computing",
+  shortTitle: "CGC",
   titleSuffix: " | Spencer Elkington",
   locale: "en-US",
   author: { name: "Spencer Elkington", url: "/contact" },
@@ -114,15 +116,22 @@ export const tagList: TagListConfig = {
   showParents: false,
 }
 
+export const shortcodes: ShortcodeDictionary = {
+  bluesky: { icon: "custom:bluesky", label: "Bluesky" },
+  github: { icon: "mdi:github", label: "GitHub" },
+  linkedin: { icon: "mdi:linkedin", label: "LinkedIn" },
+  rss: { icon: "mdi:rss", label: "RSS" },
+}
+
 export const footer: FooterConfig = {
   contacts: [
     // Says `rel="me"`: the GitHub profile links back to the site, which signs in to webmention.io.
-    { label: "GitHub", url: "https://github.com/spelkington", me: true },
-    { label: "LinkedIn", url: "https://www.linkedin.com/in/spelkington" },
+    { label: "GitHub", url: "https://github.com/spelkington", me: true, icon: "mdi:github" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/spelkington", icon: "mdi:linkedin" },
     // The site's own account, which posts each new note (`bluesky` below).
-    { label: "Bluesky", url: "https://bsky.app/profile/chaoticgood.computer", of: "publisher" },
+    { label: "Bluesky", url: "https://bsky.app/profile/chaoticgood.computer", of: "publisher", icon: "custom:bluesky" },
     // The feed (src/pages/index.xml.ts).
-    { label: "RSS", url: "/index.xml" },
+    { label: "RSS", url: "/index.xml", icon: "mdi:rss" },
   ],
   copyright: [
     { label: "Spencer Elkington", url: "https://chaoticgood.computer/contact" },

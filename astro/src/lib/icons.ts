@@ -9,6 +9,7 @@
 import fs from "node:fs"
 import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
+import { htmlToHast, type HastNode } from "satteri"
 
 /** The prefix of the site's own icon collection: `custom:d20` is `src/icons/d20.svg`. */
 export const SITE_ICONS = "custom"
@@ -22,6 +23,8 @@ const ICON_ID = /^([a-z0-9]+(?:-[a-z0-9]+)*):([a-z0-9]+(?:-[a-z0-9]+)*)$/
 interface IconSet {
   icons: Record<string, unknown>
   aliases?: Record<string, unknown>
+  width?: number
+  height?: number
 }
 
 // An installed set, by its prefix, or nothing when no such set is installed.
@@ -66,5 +69,51 @@ export function noteIcon(name: string, properties: Record<string, string> = {}) 
     tagName: "svg",
     properties: { viewBox: "0 0 24 24", width: "1em", height: "1em", ...properties },
     children: [{ type: "element" as const, tagName: "path", properties: { fill: "currentColor", d }, children: [] }],
+  }
+}
+
+type Element = HastNode & { type: "element"; tagName: string; properties: Record<string, unknown>; children: HastNode[] }
+const isElement = (node: HastNode): node is Element => node.type === "element"
+
+// What an SVG file says of itself that an `<svg>` in a page doesn't: its namespaces, which HTML
+// gives it, and an editor's own attributes (`serif:id`), which a JSX attribute can't be named.
+const FOREIGN = /^(?::|xmlns|xml[A-Z:]|[a-z]+:)/
+
+/** The SVG's elements as a page holds them: without foreign attributes, white space, or comments. */
+function cleaned(node: HastNode): HastNode[] {
+  if (node.type === "text") return /\S/.test((node as { value: string }).value) ? [node] : []
+  if (!isElement(node)) return []
+  const properties = Object.fromEntries(Object.entries(node.properties ?? {}).filter(([key]) => !FOREIGN.test(key)))
+  return [{ ...node, properties, children: (node.children ?? []).flatMap(cleaned) } as Element]
+}
+
+/**
+ * Any icon id's icon, of an installed Iconify set or of the site's own files, as an `<svg>` element a
+ * Markdown plugin writes into a note, 1em square and filled with the colour of its text, as
+ * `noteIcon` writes one of Material Design Icons. It may be drawn with any number of elements: the
+ * file's own, without what a page has no use for, its namespaces and its size. `properties` are the
+ * `<svg>`'s besides its box. An id that names no icon fails here.
+ */
+export function iconElement(id: string, properties: Record<string, unknown> = {}): Element {
+  if (!hasIcon(id)) throw new Error(`No collection has the icon ${id}.`)
+  const [prefix, name] = id.split(":") as [string, string]
+  let source: string
+  if (prefix === SITE_ICONS) source = fs.readFileSync(`${siteIcons}${name}.svg`, "utf8")
+  else {
+    const set = installedSet(prefix)!
+    // An alias names its parent icon, drawn as it is: an alias that transforms its parent is not
+    // drawn as it would be.
+    const own = set.icons[name] ?? set.icons[(set.aliases?.[name] as { parent: string }).parent]
+    const icon = own as { body: string; width?: number; height?: number }
+    source = `<svg viewBox="0 0 ${icon.width ?? set.width ?? 16} ${icon.height ?? set.height ?? 16}">${icon.body}</svg>`
+  }
+  const fragment = htmlToHast(source, { fragment: true }) as HastNode & { children: HastNode[] }
+  const svg = fragment.children.find((node): node is Element => isElement(node) && node.tagName === "svg")
+  if (!svg) throw new Error(`The icon ${id} is not an SVG.`)
+  const [drawn] = cleaned(svg) as [Element]
+  const { width: _width, height: _height, version: _version, ...own } = drawn.properties
+  return {
+    ...drawn,
+    properties: { ...own, width: "1em", height: "1em", fill: "currentColor", ...properties },
   }
 }

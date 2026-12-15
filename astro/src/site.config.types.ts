@@ -17,6 +17,8 @@ export interface SiteParty {
 /** What site this is: its name, whose it is, where its source is, and which pages are private. */
 export interface SiteConfig {
   title: string
+  /** The title as the collapsed sidebar shows it, under the site's icon: a few letters. */
+  shortTitle: string
   /** Follows every page's title in its `<title>`. */
   titleSuffix: string
   locale: string
@@ -77,6 +79,20 @@ export interface TagListConfig {
   showParents: boolean
 }
 
+/** What a shortcode is drawn as: an icon, and what a screen reader says in its place. */
+export interface ShortcodeDefinition {
+  /** An icon id, `prefix:name`, as a tag's is: `mdi:linkedin`, or `custom:bluesky`. */
+  icon: string
+  /** The icon's name, read out in its place: "LinkedIn". */
+  label: string
+}
+/**
+ * The shortcodes, by name: `:linkedin:` in a note's text is the icon its entry names, drawn inline
+ * at the size of the text (src/lib/shortcodes.ts). A name with no entry is left as written. An icon
+ * id the site can't draw fails the build.
+ */
+export type ShortcodeDictionary = Record<string, ShortcodeDefinition>
+
 /** A link the site writes out: what it reads as, and where it goes. */
 export interface SiteLink {
   label: string
@@ -91,6 +107,8 @@ export interface SiteLink {
    * author's, unless it says the publisher's.
    */
   of?: "author" | "publisher"
+  /** The icon the collapsed sidebar shows the link as, an icon id (src/lib/icons.ts). */
+  icon?: string
 }
 /**
  * The footer: its links, in order, and who the copyright line names. The holders are `site.author`

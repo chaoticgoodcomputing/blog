@@ -1,10 +1,11 @@
-import { expect, expectAt, test } from "../site.ts"
+import { expect, expectAt, openGraphColumn, test } from "../site.ts"
 
 // test/fixtures/vault/search: `A Findable Note`, about quillwort, and `An Unfindable Note`, a
 // private page that mentions quillwort and a bramblefinch.
 
 test("a reader searches from the graph column, and a result opens its note", async ({ page }) => {
   await page.goto("/site-shell/body")
+  await openGraphColumn(page)
   await page.getByRole("button", { name: "Search" }).click()
 
   const search = page.getByRole("dialog", { name: "Search" })
@@ -99,6 +100,7 @@ test("nothing of the index is fetched until the reader types a search", async ({
   })
   await page.goto("/site-shell/body")
   await page.waitForLoadState("networkidle")
+  await openGraphColumn(page)
   await page.getByRole("button", { name: "Search" }).click()
   await page.waitForLoadState("networkidle")
   expect(fetched).toEqual([])

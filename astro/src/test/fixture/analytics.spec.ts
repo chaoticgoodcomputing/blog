@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 import { events, postHog } from "../analytics.ts"
-import { expect, expectAt, test } from "../site.ts"
+import { expect, expectAt, openGraphColumn, test } from "../site.ts"
 
 const start = "/analytics/start"
 
@@ -64,6 +64,8 @@ for (const { kind, link, name, to, trail = fromStart } of [
     await page.goto(start)
     await expect.poll(() => postHog(page).inits).toHaveLength(1)
 
+    // The site's title is in the graph column, drawn whole while the pointer is on it.
+    if (name === "site-title") await openGraphColumn(page)
     await link(page).click()
 
     await expectAt(page, to)

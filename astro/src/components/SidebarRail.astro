@@ -1,0 +1,185 @@
+---
+// The graph column collapsed, on a desktop: a narrow rail with each of its parts as an icon. The
+// site's icon over its short title; the reader's trail (src/lib/trail.ts), oldest at the top and
+// the note shown at the bottom, swelling as the local graph's current node does; and the footer's
+// contacts, each its icon. Pointing at the rail shows the whole graph column over the note
+// (Page.astro), so the rail is only a picture of it: it holds no links, and is hidden from
+// assistive technology, which reads the column itself.
+//
+// The trail's steps are the tag bubbles the local graph draws its nodes as, copied from its hidden
+// ones (LocalGraph.astro), so the rail draws as it is drawn each time a page loads.
+import { Icon } from "astro-icon/components"
+import { Image } from "astro:assets"
+import icon from "../assets/icon.png"
+import { iconName } from "../lib/icons.ts"
+import { footer, graph, site } from "../site.config.ts"
+---
+
+<div class="rail" aria-hidden="true">
+  <header>
+    <span class="title">
+      <Image src={icon} alt="" width={64} height={64} densities={[1, 2]} loading="eager" />
+      <span class="name">{site.shortTitle}</span>
+    </span>
+  </header>
+  <trail-rail style={`--current-scale: ${graph.local.sizes.current}`}></trail-rail>
+  <footer>
+    {
+      footer.contacts.flatMap((link) =>
+        link.icon === undefined ? [] : [<Icon name={iconName(link.icon)} is:inline width="20" height="20" />],
+      )
+    }
+  </footer>
+</div>
+
+<script>
+  import { graphOf } from "../lib/graph.ts"
+  import { loadGraphIndex } from "../lib/graph-index-client.ts"
+  import { trailOf } from "../lib/trail.ts"
+  import { graph } from "../site.config.ts"
+
+  class TrailRail extends HTMLElement {
+    #connected = false
+
+    connectedCallback() {
+      this.#connected = true
+    }
+
+    disconnectedCallback() {
+      this.#connected = false
+    }
+
+    async draw() {
+      const trail = trailOf(new URL(location.href))
+      const index = await loadGraphIndex()
+      if (!this.#connected) return
+      const settings = graph.local
+      const nodes = new Map(
+        graphOf(index, { removeTags: settings.removeTags, privatePages: settings.privatePages }).nodes.map((node) => [
+          node.id,
+          node,
+        ]),
+      )
+      const bubbles = this.closest(".graph-column")?.querySelector(".local-graph .bubbles")
+      this.replaceChildren(
+        ...trail.map((id, at) => {
+          const step = document.createElement("span")
+          step.className = at === trail.length - 1 ? "step current" : "step"
+          const tag = nodes.get(id)?.tag
+          const bubble = tag === undefined ? null : bubbles?.querySelector(`[data-tag="${CSS.escape(tag)}"] .tag-bubble`)
+          // A note with no tag, or one the graph doesn't draw: a disc, as the graph draws it.
+          step.append(bubble ? bubble.cloneNode(true) : Object.assign(document.createElement("span"), { className: "disc" }))
+          return step
+        }),
+      )
+    }
+  }
+
+  customElements.define("trail-rail", TrailRail)
+  document.addEventListener("astro:page-load", () => {
+    for (const each of document.querySelectorAll<TrailRail>("trail-rail")) void each.draw()
+  })
+</script>
+
+<style>
+  /* As the graph column is laid out: a header, the trail filling the room between, and a footer. */
+  .rail {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+  }
+
+  header {
+    display: flex;
+    justify-content: center;
+    padding: 1.5rem 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--lightgray);
+  }
+
+  /* The icon as wide as the short title under it: the title sets the width, and the icon fills it. */
+  .title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    width: max-content;
+    color: var(--dark);
+  }
+
+  img {
+    width: 0;
+    min-width: 100%;
+    height: auto;
+    border-radius: 0.25rem;
+  }
+
+  .name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* The trail, down the middle: each step joined to the one before it by the graph's trail line. */
+  trail-rail {
+    --bubble-size: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 0;
+    overflow: hidden;
+  }
+
+  trail-rail :global(.step) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  trail-rail :global(.step + .step)::before {
+    content: "";
+    width: 4px;
+    height: 1.25rem;
+    margin-block: 0.25rem;
+    border-radius: 2px;
+    background: var(--secondary);
+  }
+
+  trail-rail :global(.disc) {
+    width: var(--bubble-size);
+    height: var(--bubble-size);
+    border-radius: 50%;
+    background: var(--gray);
+  }
+
+  trail-rail :global(.current .disc) {
+    background: var(--secondary);
+  }
+
+  /* The note shown swells and settles, as the graph's current node does. */
+  trail-rail :global(.current > :last-child) {
+    animation: swell 2s ease-in-out infinite;
+  }
+
+  @keyframes swell {
+    50% {
+      scale: var(--current-scale);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    trail-rail :global(.current > :last-child) {
+      animation: none;
+    }
+  }
+
+  footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 0 1.25rem;
+    border-top: 1px solid var(--lightgray);
+    color: var(--darkgray);
+  }
+</style>

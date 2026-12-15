@@ -1,5 +1,5 @@
 import { devices, type Page } from "@playwright/test"
-import { expect, test } from "../site.ts"
+import { expect, openGraphColumn, test } from "../site.ts"
 
 const start = "/link-popovers/start"
 
@@ -320,6 +320,7 @@ test.describe("outside a note's body", () => {
   test("the site's title, to the home page, shows none", async ({ page }) => {
     await page.goto("/link-popovers/tagged")
 
+    await openGraphColumn(page)
     await page.locator(".site-title").hover()
     await page.waitForTimeout(1000)
 

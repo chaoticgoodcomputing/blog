@@ -1,6 +1,6 @@
 import { trail as settings } from "../../site.config.ts"
 import { TRAIL_KEY } from "../../lib/trail.ts"
-import { expect, expectAt, test } from "../site.ts"
+import { expect, expectAt, openGraphColumn, test } from "../site.ts"
 
 // The reader's trail (src/lib/trail.ts): the notes they came through to the note shown, carried in
 // the page's address. Fixture notes: client-side-navigation's start links to its
@@ -65,6 +65,7 @@ test("a link followed from the 404 page starts a trail afresh", async ({ page })
 
 test("the site's title goes to the home page with no trail: a fresh start", async ({ page }) => {
   await page.goto(`${destination}?trail=/&trail=${start}`)
+  await openGraphColumn(page)
   await page.getByRole("link", { name: "Chaotic Good Computing by Spencer Elkington" }).click()
   await expectAt(page, "/")
   expect(new URL(page.url()).search).toBe("")

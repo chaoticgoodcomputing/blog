@@ -58,6 +58,7 @@ import { externalLinks } from "./src/lib/external-links.ts"
 import { indieNews } from "./src/lib/indienews.ts"
 import { headingAnchors } from "./src/lib/heading-anchors.ts"
 import { calloutIcons } from "./src/lib/callouts.ts"
+import { shortcodes } from "./src/lib/shortcodes.ts"
 import { quotes } from "./src/lib/quotes.ts"
 
 import { imageCarousels } from "./src/lib/image-carousels.ts"
@@ -249,6 +250,10 @@ export default defineConfig({
         // A web page's passage, in its card, is a quote callout linking to it in the page
         // (src/lib/annotations.ts).
         passageLinks(),
+
+        // A shortcode, `:linkedin:`, is the icon the shortcode dictionary names for it, in the text
+        // (src/lib/shortcodes.ts).
+        shortcodes(),
 
         // A callout's title begins with its kind's icon, and a folding one's ends with a fold icon.
         calloutIcons(),

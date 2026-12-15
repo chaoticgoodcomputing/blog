@@ -48,3 +48,16 @@ export async function expectAt(page: Page, place: string | RegExp): Promise<void
   if (typeof place === "string") await at.toBe(place)
   else await at.toMatch(place)
 }
+
+/**
+ * On a desktop, the graph column drawn whole, as a reader's pointing at its rail draws it
+ * (Page.astro): the pointer is put on the rail, and the column stays whole while it is on the column.
+ */
+export async function openGraphColumn(page: Page): Promise<void> {
+  const rail = page.locator(".graph-column > .rail")
+  // Already drawn whole: the pointer is on it.
+  const box = await rail.boundingBox()
+  if (box === null) return
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(rail).toBeHidden()
+}

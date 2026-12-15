@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test"
-import { expect, test } from "../site.ts"
+import { expect, openGraphColumn, test } from "../site.ts"
 
 // The palette's two values for the page's background (src/styles/global.css).
 const light = "rgb(250, 248, 248)"
@@ -9,6 +9,11 @@ const note = "/content/notes/alpha"
 const other = "/content/notes/beta"
 
 const toggle = (page: Page) => page.locator(".graph-column").getByRole("switch", { name: "Dark colour scheme" })
+// The switch is in the graph column, which on a desktop is drawn whole while the pointer is on it.
+const switchScheme = async (page: Page) => {
+  await openGraphColumn(page)
+  await toggle(page).click()
+}
 const background = (page: Page) => page.locator("body")
 
 test("the switch is to the right of the search box, on its row", async ({ page }) => {
@@ -25,12 +30,12 @@ test("the switch puts the page in the other colour scheme, and back", async ({ p
   await expect(background(page)).toHaveCSS("background-color", light)
   await expect(toggle(page)).not.toBeChecked()
 
-  await toggle(page).click()
+  await switchScheme(page)
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
   await expect(background(page)).toHaveCSS("background-color", dark)
   await expect(toggle(page)).toBeChecked()
 
-  await toggle(page).click()
+  await switchScheme(page)
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light")
   await expect(background(page)).toHaveCSS("background-color", light)
   await expect(toggle(page)).not.toBeChecked()
@@ -39,7 +44,7 @@ test("the switch puts the page in the other colour scheme, and back", async ({ p
 test("the choice is kept for the next page, and for the next visit", async ({ page, context }) => {
   await page.emulateMedia({ colorScheme: "light" })
   await page.goto(note)
-  await toggle(page).click()
+  await switchScheme(page)
 
   await page.goto(other)
   await expect(background(page)).toHaveCSS("background-color", dark)
@@ -59,7 +64,7 @@ test("a kept scheme is on the page before anything of its body is, so the other 
 }) => {
   await page.emulateMedia({ colorScheme: "light" })
   await page.goto(note)
-  await toggle(page).click()
+  await switchScheme(page)
 
   // Every scheme the root is in, from the moment the body begins to be parsed. A page is painted
   // no sooner, so a page that showed the other palette first would have it in this list.
@@ -98,9 +103,9 @@ for (const [kind, code] of [
     test("the reader's, once they switch", async ({ page }) => {
       await page.emulateMedia({ colorScheme: "light" })
       await page.goto(code)
-      await toggle(page).click()
+      await switchScheme(page)
       await expect(word(page)).toHaveCSS("color", keyword.dark)
-      await toggle(page).click()
+      await switchScheme(page)
       await expect(word(page)).toHaveCSS("color", keyword.light)
     })
   })
@@ -113,10 +118,10 @@ test("an embedded drawing shows the export for the scheme the reader switches to
   const sketch = page.locator(".prose .excalidraw-embed").getByRole("img", { name: "scheme-sketch" })
   await expect(sketch).toHaveAttribute("src", "/drawings/colour-scheme/scheme-sketch.light.svg")
 
-  await toggle(page).click()
+  await switchScheme(page)
   await expect(sketch).toHaveAttribute("src", "/drawings/colour-scheme/scheme-sketch.dark.svg")
   await expect(sketch).toBeVisible()
-  await toggle(page).click()
+  await switchScheme(page)
   await expect(sketch).toHaveAttribute("src", "/drawings/colour-scheme/scheme-sketch.light.svg")
 })
 
@@ -157,8 +162,8 @@ test.describe("a change of scheme is announced by `themechange` on the document"
     const heard = await listen(page)
     await page.goto(note)
     expect(await heard()).toEqual([])
-    await toggle(page).click()
-    await toggle(page).click()
+    await switchScheme(page)
+    await switchScheme(page)
     expect(await heard()).toEqual(["dark", "light"])
   })
 
@@ -174,7 +179,7 @@ test.describe("a change of scheme is announced by `themechange` on the document"
     await page.emulateMedia({ colorScheme: "light" })
     const heard = await listen(page)
     await page.goto(note)
-    await toggle(page).click()
+    await switchScheme(page)
     await page.emulateMedia({ colorScheme: "dark" })
     await page.emulateMedia({ colorScheme: "light" })
     expect(await heard()).toEqual(["dark"])

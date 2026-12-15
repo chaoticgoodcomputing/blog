@@ -188,6 +188,16 @@ _Avoid_: icon name, icon key
 A set of icons under one prefix: an installed set (`mdi`), or the site's own SVG files (`custom`).
 _Avoid_: icon pack, icon library
 
+**Shortcode**:
+A name between colons in a note's text, as Discord writes an emoji: `:linkedin:`. On the site it is
+the icon its entry in the shortcode dictionary names, drawn in the line of text; a name with no
+entry stays text. Obsidian shows it as written.
+_Avoid_: emoji, emote, icon tag
+
+**Shortcode dictionary**:
+The one table of the shortcodes, by name, in site configuration: each one's icon id, and the label a
+screen reader reads in its place.
+
 **Tag icon**:
 The icon a tag is drawn with: its own icon id's, or its nearest ancestor's. A tag with none in its
 lineage has no icon.
