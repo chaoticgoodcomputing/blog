@@ -2,6 +2,8 @@
 title: "AI cyberattacks will be good for software engineers"
 date: 2026-12-14
 tags:
+  - engineering
+  - engineering/ai
   - reading/web
   - writing/fragments
 description:

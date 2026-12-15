@@ -223,7 +223,7 @@ export const graph: GraphConfig = {
       private: 0.5,
       current: 1.5,
       label: 9,
-      gap: 15,
+      gap: 60,
     },
     edges: {
       opacity: {
