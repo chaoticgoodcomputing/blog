@@ -46,15 +46,7 @@
     }
   ],
   "app:open-help": [],
-  "workspace:new-tab": [
-    {
-      "modifiers": [
-        "Mod",
-        "Shift"
-      ],
-      "key": "N"
-    }
-  ],
+  "workspace:new-tab": [],
   "app:go-forward": [
     {
       "modifiers": [
@@ -246,14 +238,6 @@
       "key": "I"
     }
   ],
-  "obsidian-footnotes:insert-autonumbered-footnote": [
-    {
-      "modifiers": [
-        "Mod"
-      ],
-      "key": "B"
-    }
-  ],
   "workspace:copy-path": [
     {
       "modifiers": [
@@ -261,6 +245,15 @@
         "Mod"
       ],
       "key": "C"
+    }
+  ],
+  "obsidian-footnotes:insert-autonumbered-footnote": [
+    {
+      "modifiers": [
+        "Mod",
+        "Shift"
+      ],
+      "key": "N"
     }
   ]
 }

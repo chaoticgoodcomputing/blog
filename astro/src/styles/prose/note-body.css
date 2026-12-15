@@ -283,7 +283,9 @@
   margin-bottom: 0.25rem;
 }
 
-/* Tables. A table narrower than the column is centred in it, and one wider scrolls inside itself. */
+/* Tables. A table narrower than the column is centred in it, and one wider scrolls inside itself. A
+   table at the note's top level is in a wide block (src/lib/wide-tables.ts), so its column is the
+   wide block's, and the wide block is what scrolls. */
 
 .prose table {
   display: block;
@@ -294,6 +296,36 @@
   border-collapse: collapse;
   /* Its cells keep their words whole, and the table scrolls instead. */
   overflow-wrap: normal;
+}
+
+.prose .table-block {
+  margin-block: 1.5rem;
+  overflow-x: auto;
+}
+
+.prose .table-block > table {
+  display: table;
+  max-width: none;
+  margin-block: 0;
+}
+
+/* A table whose cells hold quotes or callouts (src/lib/table-cell-quotes.ts) fills its column, its
+   columns sharing it alike, and its cells' words wrap: a quote is prose, and a line of it as wide as
+   its words would be a table far wider than any column. */
+.prose table:has(> * > tr > :is(td, th) > :is(blockquote, .callout)) {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.prose :is(td, th):has(> :is(blockquote, .callout)) {
+  vertical-align: top;
+}
+
+.prose :is(td, th) > :is(blockquote, .callout) {
+  margin-block: 0.5rem;
 }
 
 .prose :is(th, td) {

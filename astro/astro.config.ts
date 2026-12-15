@@ -61,6 +61,8 @@ import { calloutIcons } from "./src/lib/callouts.ts"
 import { quotes } from "./src/lib/quotes.ts"
 
 import { imageCarousels } from "./src/lib/image-carousels.ts"
+import { tableCellQuotes } from "./src/lib/table-cell-quotes.ts"
+import { wideTables } from "./src/lib/wide-tables.ts"
 
 import { footnoteCheck } from "./src/integrations/footnote-check.ts"
 import { sidenotes } from "./src/lib/sidenotes.ts"
@@ -212,6 +214,9 @@ export default defineConfig({
     processor: satteri({
       features: obsidianFeatures,
       mdastPlugins: [
+        // A table's cell that opens with `>` is a quote, which Obsidian's syntax then makes a
+        // callout when it is one (src/lib/table-cell-quotes.ts).
+        tableCellQuotes(),
         ...obsidianSyntax({ tags: false }),
         ...beforeLinks,
 
@@ -254,6 +259,9 @@ export default defineConfig({
 
         // Images on adjacent lines are a carousel, one in view at a time (src/lib/image-carousels.ts).
         imageCarousels(),
+
+        // A table is a wide block, as a widget is (src/lib/wide-tables.ts).
+        wideTables(),
 
         // Each heading ends with a link to itself. It gives the headings their ids
         // before Astro does, so it stays after every plugin that adds or renames a heading.
