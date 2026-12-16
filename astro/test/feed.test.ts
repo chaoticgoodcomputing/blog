@@ -9,7 +9,8 @@ import { feed } from "../src/site.config.ts"
 import { indexNotes, type Note } from "../src/lib/notes.ts"
 import { openVault } from "../src/lib/vault.ts"
 
-// A vault of this file's own: five articles of 2026, and forty-two older ones, a day apart.
+// A vault of this file's own: five articles of 2026, two fragments, and forty-two older articles, a
+// day apart.
 const FILES: Record<string, string> = {
   "index.md": "---\ntitle: Home\ndate: 2026-06-01\n---\n\nNot under the article folder.\n",
   "content/essay.md":
@@ -18,6 +19,9 @@ const FILES: Record<string, string> = {
   "content/diary.md": "---\ntitle: Diary\ndate: 2026-05-01\ntags: [private/work]\n---\n\nA private page.\n",
   "content/Widget Note.mdx": "---\ntitle: Widget\ndate: 2026-01-30\n---\n\nAn MDX note.\n",
   "content/weekly/2026-W06.md": "---\ntitle: Week six\ndate: 2026-01-29\n---\n\nA name with a capital.\n",
+  "content/highlight.md": "---\ntitle: Highlight\ndate: 2026-04-01\ntags: [writing/fragments]\n---\n\nA fragment.\n",
+  "content/standup.md":
+    "---\ntitle: Standup\ndate: 2026-04-02\ntags: [writing/fragments/meetings]\n---\n\nA fragment by a tag under one.\n",
 }
 for (let day = 1; day <= 42; day++) {
   const dd = String(day).padStart(2, "0")
@@ -59,6 +63,12 @@ test("the feed holds the forty newest articles that are posts, newest first", ()
   expect(titles.at(-1)).toBe("Day 07")
   expect(titles).not.toContain("Diary")
   expect(titles).not.toContain("Home")
+})
+
+test("the feed holds no fragment, so the deploy never posts one to Bluesky", () => {
+  const titles = feedItems(notes, SITE, { vault }).map((item) => item.title)
+  expect(titles).not.toContain("Highlight")
+  expect(titles).not.toContain("Standup")
 })
 
 test("an item with no description of its own is described by its first paragraph", () => {
