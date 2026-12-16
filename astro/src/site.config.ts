@@ -254,14 +254,14 @@ export const graph: GraphConfig = {
       collision: 0.1,
       trailThickness: 16,
     },
-    shellSize: { base: 150, scaling: 13 },
+    shellSize: { base: 50, scaling: 32 },
     sizes: {
       tag: { base: 10, scaling: 1 },
       note: { base: 3, scaling: 3 },
       private: 0.5,
       current: 1.5,
       label: 9,
-      gap: 15,
+      gap: 90,
     },
     edges: {
       opacity: {
@@ -273,7 +273,7 @@ export const graph: GraphConfig = {
     },
     shell: {
       pinnedTags: ["engineering", "writing", "horticulture", "projects", "economics", "reading"],
-      zoomMargin: 80,
+      zoomMargin: 40,
       style: { opacity: 1, lineStyle: "dotted", lineWidth: 3 },
     },
     hoverPulse: { on: 800, off: 1000, delay: 200 },
