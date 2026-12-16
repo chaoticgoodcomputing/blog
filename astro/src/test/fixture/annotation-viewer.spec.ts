@@ -664,16 +664,20 @@ test("around the document, the preface and the epilogue read as a note does, and
     expect(box.x + box.width / 2, part).toBeCloseTo(main.x + main.width / 2, 0)
   }
   await expect(page.locator(".annotation-epilogue h3")).toHaveText("What it found")
-  // The bar, then the document under it, at its left edge; the preface above both. The body's own
-  // line saying where the document comes from is the bar's.
+  // The bar, then the document under it, both as wide as a note's text and in its column; the
+  // preface above both. The body's own line saying where the document comes from is the bar's.
   await expect(page.locator(".annotated-document")).toBeHidden()
   const preface = (await page.locator(".annotation-preface").boundingBox())!
   const source = (await viewer.locator(".bar").boundingBox())!
   const document = (await viewer.locator(".document").boundingBox())!
+  const first = (await viewer.locator(".document-page").first().boundingBox())!
   expect(source.y).toBeGreaterThanOrEqual(preface.y + preface.height)
   expect(document.y - (source.y + source.height)).toBeGreaterThanOrEqual(0)
   expect(document.y - (source.y + source.height)).toBeLessThan(24)
-  expect(source.x).toBeCloseTo(document.x, 0)
+  expect(source.width).toBeCloseTo(noteWidth, 0)
+  expect(source.x).toBeCloseTo(preface.x, 0)
+  expect(first.width).toBeCloseTo(noteWidth, 0)
+  expect(first.x).toBeCloseTo(preface.x, 0)
 })
 
 test("what follows an annotation page's body is as wide as a note's text, though the viewer takes the whole room", async ({ page }) => {

@@ -6,8 +6,8 @@
 // The page's body is this component's slot: the preface, the source of the document, the
 // annotations and the epilogue, which the Markdown pipeline makes. As built, and for good
 // where the document can't be shown, the cards are the page, in one column (`data-layout="static"`).
-// Once the document opens, it takes the whole of the viewer's width, on a desktop as on a phone, and
-// the cards are read two ways:
+// Once the document opens, it is as wide as a note's text, as its bar is, so its pages read at the
+// width the page's own text does, on a desktop as on a phone, and the cards are read two ways:
 // - **the popover**: where the pointer can rest on a highlight, as a mouse's can, its annotation's
 //   card opens beside it, as a link's preview does (src/lib/hover-popover.ts), with any replies to
 //   it. A click on the popover is a click on the highlight.
@@ -31,7 +31,7 @@
 // place of the page's (history.replaceState), so the back button isn't cluttered. A card, a
 // highlight, `j` and `k` select; `Esc` clears; a page opened at an annotation's address opens with
 // it selected. Zoom is the viewer's, not the browser's: `+`, `-` and `0`, or a pinch of the
-// document, or the document's bar; 100% is the fitted width, which every page opens at. None of
+// document, or the document's bar; 100% is a note's text's width, which every page opens at. None of
 // the keys act while the reader is typing, or a dialog is open.
 //
 // PDF.js is loaded by the element's script as the page loads (./document.ts), so a page of another
@@ -344,7 +344,9 @@ const retrieved = new Date()
     #apply() {
       if (this.dataset.state !== "opened") return
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-      const next = fit({ available: this.clientWidth, card: toPx(this.dataset.cardWidth!, rem) }, this.#zoom)
+      const bar = this.querySelector<HTMLElement>(".bar")!
+      // The bar is as wide as a note's text, `--noteWidth`, or the viewer where that is narrower.
+      const next = fit({ available: this.clientWidth, text: bar.offsetWidth, card: toPx(this.dataset.cardWidth!, rem) }, this.#zoom)
       // The drawer turned from a tablet's into a phone's, or back, is taken at once: nothing slides
       // into place, as the drawer would slide shut.
       if (this.#fit && next.mobile !== this.#fit.mobile) {
@@ -357,6 +359,9 @@ const retrieved = new Date()
       this.dataset.layout = "drawer"
       this.dataset.drawer = next.mobile ? "mobile" : "tablet"
       this.style.setProperty("--document-width", `${next.documentWidth}px`)
+      // How much of the bar a desktop's drawer, open over the right of the window, would cover.
+      const clear = window.innerWidth - this.getBoundingClientRect().right + (this.clientWidth - bar.offsetWidth) / 2
+      this.style.setProperty("--drawer-overlap", `${Math.max(0, toPx(this.dataset.cardWidth!, rem) - clear)}px`)
       // Where the bar stays: under a phone's menu bar, which is as tall as its width lets it be.
       this.style.setProperty("--covered", `${this.#covered}px`)
       this.querySelector(".level")!.textContent = `${Math.round(this.#zoom * 100)}%`
@@ -785,9 +790,13 @@ const retrieved = new Date()
     display: block;
   }
 
-  /* The bar stays at the top of the window, under a phone's menu bar, while any of the document is
-     in view, and goes with its last page. Over the highlights, which are over the pages. */
+  /* The bar is as wide as a note's text, as the document is at 100%, and stays at the top of the
+     window, under a phone's menu bar, while any of the document is in view, and goes with its last
+     page. Over the highlights, which are over the pages. */
   .bar {
+    box-sizing: border-box;
+    width: min(100%, var(--noteWidth));
+    margin-inline: auto;
     position: sticky;
     top: var(--covered, 0px);
     z-index: 3;
@@ -800,9 +809,10 @@ const retrieved = new Date()
     background: var(--light);
   }
 
-  /* Its buttons stay clear of a desktop's drawer, which opens over the right of the window. */
+  /* Its buttons stay clear of a desktop's drawer, which opens over the right of the window, where it
+     reaches them. */
   .annotation-viewer[data-drawer="tablet"][data-drawer-open="true"] .bar {
-    padding-right: calc(var(--card-width) + 0.75rem);
+    padding-right: calc(var(--drawer-overlap, var(--card-width)) + 0.75rem);
   }
 
   /* The line under the document, skipping to the epilogue: at the bottom of the window while the bar

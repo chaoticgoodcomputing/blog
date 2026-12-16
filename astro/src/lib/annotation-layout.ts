@@ -1,8 +1,9 @@
 // The arithmetic of an annotation page's layout, apart from the page it lays out: how wide the
 // document is at a zoom, and whether the drawer is a phone's. The viewer
 // (src/components/annotation-viewer) measures the page and applies what these return. The document
-// takes the whole of the viewer's width, on a desktop as on a phone: the cards are in the drawer,
-// and beside the document only as its highlights' popovers.
+// opens as wide as a note's text, so its pages read at the width the page's own text does, and is
+// zoomed from there to the whole of the viewer's width or past it: the cards are in the drawer, and
+// beside the document only as its highlights' popovers.
 
 /** The viewer's layouts: the cards alone, as the page is built (`static`); the document with the cards in a drawer. */
 export type Layout = "static" | "drawer"
@@ -11,13 +12,15 @@ export type Layout = "static" | "drawer"
 export interface Measures {
   /** The viewer's width: the site shell's content column. */
   available: number
+  /** A note's text's width, `--noteWidth`: the document's at 100%, where the viewer has room for it. */
+  text: number
   /** A card's width: the drawer's, but on a phone. */
   card: number
 }
 
 /** The document's width, and whether the drawer is a phone's. */
 export interface Fit {
-  /** The document's width at this zoom: wider than the column when zoomed past 100%. */
+  /** The document's width at this zoom: wider than the column once zoomed far enough past 100%. */
   documentWidth: number
   /** The drawer covers most of the screen, and is modal: one a card wide would cover more than half. */
   mobile: boolean
@@ -26,9 +29,9 @@ export interface Fit {
 /** A card's width: the drawer's, but on a phone. The Quartz annotator's `marginWidth`. */
 export const CARD_WIDTH = "20rem"
 
-/** What fits the viewer at `zoom`. 100% is the viewer's width; at zoom `z` the document is `z` times that. */
+/** What fits the viewer at `zoom`. 100% is a note's text's width, or the viewer's where it is narrower; at zoom `z` the document is `z` times that. */
 export const fit = (m: Measures, zoom: number): Fit => ({
-  documentWidth: zoom * m.available,
+  documentWidth: zoom * Math.min(m.text, m.available),
   mobile: m.card > m.available / 2,
 })
 

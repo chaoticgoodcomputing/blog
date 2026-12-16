@@ -1,21 +1,21 @@
 import { expect, test } from "vitest"
 import { clampZoom, fit, steppedZoom, toPx } from "../src/lib/annotation-layout.ts"
 
-// A card 20rem wide, at 16px to the rem.
-const measures = (available: number) => ({ available, card: 320 })
+// A note's text 37.5rem wide and a card 20rem, at 16px to the rem.
+const measures = (available: number) => ({ available, text: 600, card: 320 })
 
-test("the document takes the viewer's width, on a desktop as on a phone", () => {
+test("the document opens as wide as a note's text, or the viewer where it is narrower", () => {
   // The site shell's content column on a desktop, 1440px wide.
-  expect(fit(measures(1072), 1)).toEqual({ documentWidth: 1072, mobile: false })
+  expect(fit(measures(1072), 1)).toEqual({ documentWidth: 600, mobile: false })
   // A tablet's column: the drawer is a card's width, and covers less than half of it.
-  expect(fit(measures(700), 1)).toEqual({ documentWidth: 700, mobile: false })
+  expect(fit(measures(700), 1)).toEqual({ documentWidth: 600, mobile: false })
   // A phone's: a card's width would cover more than half the screen, so the drawer is a phone's.
   expect(fit(measures(358), 1)).toEqual({ documentWidth: 358, mobile: true })
 })
 
 test("zoomed, the document is that many times as wide", () => {
-  expect(fit(measures(1072), 0.5).documentWidth).toBe(536)
-  expect(fit(measures(1072), 2).documentWidth).toBe(2144)
+  expect(fit(measures(1072), 0.5).documentWidth).toBe(300)
+  expect(fit(measures(1072), 2).documentWidth).toBe(1200)
 })
 
 test("a length is read in pixels from px or rem", () => {
