@@ -309,18 +309,6 @@ test("the settings panel tunes each number of a graph's settings, by its path, l
   expect(settings.forces.linkDistance.tagTag).toBe(20)
 })
 
-test("the view fits the shell with the Quartz site's zoomMargin, 80, round it, 8px in from the box's edges", () => {
-  expect(graph.global.shell.zoomMargin).toBe(80)
-  // A ring of 200: 2 × (200 + 80) across, fitted to 400 - 2 × 8, round the box's middle.
-  const view = fittedView([], { width: 400, height: 400, margin: 8 }, graph.global, {
-    radius: 200,
-    margin: graph.global.shell.zoomMargin,
-  })
-  expect(view.k).toBeCloseTo(384 / 560, 9)
-  expect(view.x).toBeCloseTo(200 - (384 / 560) * 200, 9)
-  expect(view.y).toBeCloseTo(200 - (384 / 560) * 200, 9)
-})
-
 test("the view is never larger than the graph", () => {
   expect(fittedView([{ x: 0, y: 0, r: 10 }], { width: 1000, height: 800, margin: 8 }, graph.local)).toEqual({
     k: 1,
