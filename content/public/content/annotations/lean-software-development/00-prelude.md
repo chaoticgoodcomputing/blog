@@ -7,7 +7,7 @@ tags:
   - economics/management
   - reading/lit
 annotation-target:
-description:
+description: Brief annotations on the prelude to Lean Software Development (Poppendieck & Poppendieck, 2003)
 ---
 Notes on the prelude chapters of [Lean Software Development (2003)](https://ptgmedia.pearsoncmg.com/images/9780321150783/samplepages/0321150783.pdf)
 

@@ -831,7 +831,7 @@ Writing with 40 years of hindsight, and with modern agents being capable of mass
 >
 > Of course, the claim I've seen is that agents are another order of magnitude, of which the claim is possibly less certain. While I do think that code implementation is *substantially* faster, speeding up one part of a process does not mean speeding up the whole process by the same degree. Engineer Michael Nygard writes about this in [*AI versus Throughput*](https://www.michaelnygard.com/blog/2026/05/ai-versus-throughput/).
 >
-> The way I've put it, colloquially, is that in a situation where you're at a physical assembly line and a machine in the middle speeds up by 1000%, you're not looking at a 1000% increase in productivity across the assembly line. You're looking at the machine before not moving fast enough, and the machine after catching on fire. In the SDLC, this means that design and ideation aren't moving fast enough, and that the review process has [[public/content/notes/natural-language-cve.md|largely caught on fire]].
+> The way I've put it, colloquially, is that in a situation where you're at a physical assembly line and a machine in the middle speeds up by 1000%, you're not looking at a 1000% increase in productivity across the assembly line. You're looking at the machine before not moving fast enough, and the machine after catching on fire. In the SDLC, this means that design and ideation aren't moving fast enough, and that the review process has [[private/content/notes/natural-language-cve.md|largely caught on fire]].
 ^sxlthsl8nr
 
 
@@ -1719,7 +1719,7 @@ Writing with 40 years of hindsight, and with modern agents being capable of mass
 >
 > Of course, the claim I've seen is that agents are another order of magnitude, of which the claim is possibly less certain. While I do think that code implementation is *substantially* faster, speeding up one part of a process does not mean speeding up the whole process by the same degree. Engineer Michael Nygard writes about this in [*AI versus Throughput*](https://www.michaelnygard.com/blog/2026/05/ai-versus-throughput/).
 >
-> The way I've put it, colloquially, is that in a situation where you're at a physical assembly line and a machine in the middle speeds up by 1000%, you're not looking at a 1000% increase in productivity across the assembly line. You're looking at the machine before not moving fast enough, and the machine after catching on fire. In the SDLC, this means that design and ideation aren't moving fast enough, and that the review process has [[public/content/notes/natural-language-cve.md|largely caught on fire]].
+> The way I've put it, colloquially, is that in a situation where you're at a physical assembly line and a machine in the middle speeds up by 1000%, you're not looking at a 1000% increase in productivity across the assembly line. You're looking at the machine before not moving fast enough, and the machine after catching on fire. In the SDLC, this means that design and ideation aren't moving fast enough, and that the review process has [[private/content/notes/natural-language-cve.md|largely caught on fire]].
 ^sxlthsl8nr
 
 
@@ -2607,7 +2607,7 @@ Writing with 40 years of hindsight, and with modern agents being capable of mass
 >
 > Of course, the claim I've seen is that agents are another order of magnitude, of which the claim is possibly less certain. While I do think that code implementation is *substantially* faster, speeding up one part of a process does not mean speeding up the whole process by the same degree. Engineer Michael Nygard writes about this in [*AI versus Throughput*](https://www.michaelnygard.com/blog/2026/05/ai-versus-throughput/).
 >
-> The way I've put it, colloquially, is that in a situation where you're at a physical assembly line and a machine in the middle speeds up by 1000%, you're not looking at a 1000% increase in productivity across the assembly line. You're looking at the machine before not moving fast enough, and the machine after catching on fire. In the SDLC, this means that design and ideation aren't moving fast enough, and that the review process has [[public/content/notes/natural-language-cve.md|largely caught on fire]].
+> The way I've put it, colloquially, is that in a situation where you're at a physical assembly line and a machine in the middle speeds up by 1000%, you're not looking at a 1000% increase in productivity across the assembly line. You're looking at the machine before not moving fast enough, and the machine after catching on fire. In the SDLC, this means that design and ideation aren't moving fast enough, and that the review process has [[private/content/notes/natural-language-cve.md|largely caught on fire]].
 ^sxlthsl8nr
 
 
@@ -3495,7 +3495,7 @@ Writing with 40 years of hindsight, and with modern agents being capable of mass
 >
 > Of course, the claim I've seen is that agents are another order of magnitude, of which the claim is possibly less certain. While I do think that code implementation is *substantially* faster, speeding up one part of a process does not mean speeding up the whole process by the same degree. Engineer Michael Nygard writes about this in [*AI versus Throughput*](https://www.michaelnygard.com/blog/2026/05/ai-versus-throughput/).
 >
-> The way I've put it, colloquially, is that in a situation where you're at a physical assembly line and a machine in the middle speeds up by 1000%, you're not looking at a 1000% increase in productivity across the assembly line. You're looking at the machine before not moving fast enough, and the machine after catching on fire. In the SDLC, this means that design and ideation aren't moving fast enough, and that the review process has [[public/content/notes/natural-language-cve.md|largely caught on fire]].
+> The way I've put it, colloquially, is that in a situation where you're at a physical assembly line and a machine in the middle speeds up by 1000%, you're not looking at a 1000% increase in productivity across the assembly line. You're looking at the machine before not moving fast enough, and the machine after catching on fire. In the SDLC, this means that design and ideation aren't moving fast enough, and that the review process has [[private/content/notes/natural-language-cve.md|largely caught on fire]].
 ^sxlthsl8nr
 
 
@@ -4383,7 +4383,7 @@ Writing with 40 years of hindsight, and with modern agents being capable of mass
 >
 > Of course, the claim I've seen is that agents are another order of magnitude, of which the claim is possibly less certain. While I do think that code implementation is *substantially* faster, speeding up one part of a process does not mean speeding up the whole process by the same degree. Engineer Michael Nygard writes about this in [*AI versus Throughput*](https://www.michaelnygard.com/blog/2026/05/ai-versus-throughput/).
 >
-> The way I've put it, colloquially, is that in a situation where you're at a physical assembly line and a machine in the middle speeds up by 1000%, you're not looking at a 1000% increase in productivity across the assembly line. You're looking at the machine before not moving fast enough, and the machine after catching on fire. In the SDLC, this means that design and ideation aren't moving fast enough, and that the review process has [[public/content/notes/natural-language-cve.md|largely caught on fire]].
+> The way I've put it, colloquially, is that in a situation where you're at a physical assembly line and a machine in the middle speeds up by 1000%, you're not looking at a 1000% increase in productivity across the assembly line. You're looking at the machine before not moving fast enough, and the machine after catching on fire. In the SDLC, this means that design and ideation aren't moving fast enough, and that the review process has [[private/content/notes/natural-language-cve.md|largely caught on fire]].
 ^sxlthsl8nr
 
 
