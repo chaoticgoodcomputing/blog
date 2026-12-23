@@ -1,7 +1,7 @@
 import { expect, test } from "vitest"
 import { getNote } from "../src/lib/notes.ts"
 import { articleTypeOf, headOf, sameAsOf } from "../src/lib/seo.ts"
-import { seo } from "../src/site.config.ts"
+import { seo, standardSite } from "../src/site.config.ts"
 import type { SeoConfig } from "../src/site.config.types.ts"
 
 const CONTEXT = { site: new URL("https://example.com"), logo: "https://example.com/_astro/icon.png" }
@@ -35,6 +35,12 @@ test("a page's canonical address is its own, whole, on the site", () => {
   expect(headOf({ kind: "tag", title: "#engineering/ai", url: "/tags/engineering/ai" }, CONTEXT).canonical).toBe(
     "https://example.com/tags/engineering/ai",
   )
+})
+
+test("a page names its standard.site document record, where it has one", () => {
+  const [[url, record]] = Object.entries(standardSite.documents) as [[string, string]]
+  expect(headOf({ kind: "note", title: "Listed", url }, CONTEXT).document).toBe(record)
+  expect(headOf({ kind: "note", title: "Unlisted", url: "/x" }, CONTEXT).document).toBeUndefined()
 })
 
 test("a private page, a tag page and the 404 page ask not to be indexed", () => {

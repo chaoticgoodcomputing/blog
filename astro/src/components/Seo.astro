@@ -34,6 +34,7 @@ const tab = import.meta.env.DEV ? `[LOCAL] ${head.title}` : head.title
 <link rel="canonical" href={head.canonical} />
 {!head.indexable && <meta name="robots" content="noindex" />}
 {head.markdown && <link rel="alternate" type="text/markdown" href={head.markdown} />}
+{head.document && <link rel="site.standard.document" href={head.document} />}
 
 <meta property="og:type" content={head.openGraph.type} />
 <meta property="og:site_name" content={head.openGraph.siteName} />

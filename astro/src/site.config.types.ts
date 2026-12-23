@@ -465,6 +465,19 @@ export interface BlueskyConfig {
   handle: string
 }
 
+/**
+ * The site's standard.site records, on its Bluesky account, which long-form readers such as Leaflet
+ * list its notes from (https://standard.site). The publication's own address is in
+ * public/.well-known/site.standard.publication, which proves the site is its.
+ */
+export interface StandardSiteConfig {
+  /**
+   * Each note's document record, `at://…`, by the note's address from the site's root. The note's
+   * page links to it, which proves the record is the page's.
+   */
+  documents: Record<string, string>
+}
+
 /** A source of a note's discussion: what it links to under the note, and the mentions it gives. */
 export type DiscussionSourceId = "webmentions" | "bluesky" | "hackerNews"
 

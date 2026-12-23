@@ -25,6 +25,7 @@ import type {
   SeoConfig,
   ShortcodeDictionary,
   SiteConfig,
+  StandardSiteConfig,
   TagDictionary,
   TagListConfig,
   TrailConfig,
@@ -292,6 +293,14 @@ export const webmentions: WebmentionsConfig = {
 
 export const bluesky: BlueskyConfig = {
   handle: "chaoticgood.computer",
+}
+
+// One essay, by hand, to see how long-form readers list it.
+export const standardSite: StandardSiteConfig = {
+  documents: {
+    "/content/notes/hostage-negotiations":
+      "at://did:plc:s32mh6y2zypju45mbyvid4wp/site.standard.document/3n5dzryznwd22",
+  },
 }
 
 export const hackerNews: HackerNewsConfig = {
