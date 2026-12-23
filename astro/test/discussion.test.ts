@@ -4,7 +4,12 @@ import type { HackerNewsThread } from "../src/lib/hacker-news.ts"
 import type { Mention } from "../src/lib/mentions.ts"
 
 const ALL = { webmentions: true, bluesky: true, hackerNews: true }
-const post = { note: "/a", url: "https://bsky.app/profile/example.com/post/3mz", published: new Date() }
+const post = {
+  note: "/a",
+  url: "https://bsky.app/profile/example.com/post/3mz",
+  published: new Date(),
+  uri: "at://did:plc:abc/app.bsky.feed.post/3mz",
+}
 const thread: HackerNewsThread = {
   note: "/a",
   url: "https://news.ycombinator.com/item?id=1",

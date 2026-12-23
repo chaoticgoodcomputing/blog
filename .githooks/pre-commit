@@ -1,5 +1,6 @@
 #!/bin/sh
-# Before a commit, on the files as staged:
+# Before a commit, on the files as staged. First, before anything is changed, it refuses a commit that
+# adds or changes a post with no description (content/utils/guard-descriptions.ts). Then it:
 #   1. gives each public note the commit moves an alias at its old path, so its old address forwards
 #      to its new one (content/utils/alias-moves.ts);
 #   2. stamps `updated:` into each public note whose content, what a reader sees of it, the commit
@@ -12,6 +13,7 @@
 # git uses this folder's hooks once `pnpm install` has run `git config core.hooksPath .githooks`
 # (git:postinstall).
 set -e
+node --experimental-strip-types --disable-warning=ExperimentalWarning content/utils/guard-descriptions.ts --staged
 node --experimental-strip-types --disable-warning=ExperimentalWarning content/utils/alias-moves.ts
 node --experimental-strip-types --disable-warning=ExperimentalWarning content/utils/updated-dates.ts
 node --experimental-strip-types --disable-warning=ExperimentalWarning content/utils/writing-stats.ts --stage

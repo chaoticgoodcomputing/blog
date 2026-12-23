@@ -31,6 +31,7 @@ export default defineConfig({
     port,
     // The fixture's mirrors, with a scanned one and its text file made for the run (scripts/fixture-mirrors.ts).
     // The fixture's Bluesky posts too, one of them, so that the run asks nothing of Bluesky (src/lib/bluesky-posts.ts),
+    // a record of one note, so that it asks nothing of the site's PDS (src/content.config.ts),
     // and its Hacker News thread and a webmention, both of "A note with backlinks", already the most central post, so
     // that it asks nothing of Hacker News or webmention.io (src/lib/hacker-news.ts, src/lib/mentions.ts).
     env:
@@ -40,6 +41,7 @@ export default defineConfig({
             MIRRORS_ROOT: `${root}.e2e/fixture/mirrors`,
             BLUESKY_POSTS_FILE: `${root}test/fixtures/bluesky/author-feed.json`,
             HACKER_NEWS_FILE: `${root}test/fixtures/hacker-news/threads.json`,
+            STANDARD_DOCUMENTS_FILE: `${root}test/fixtures/standard-site/documents.json`,
             WEBMENTIONS_FILE: `${root}test/fixtures/webmentions/mentions.json`,
           }
         : {},

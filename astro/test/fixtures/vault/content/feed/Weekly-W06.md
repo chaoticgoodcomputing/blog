@@ -1,5 +1,6 @@
 ---
 title: Weekly W06
+description: A week.
 date: 2026-07-02
 ---
 

@@ -65,6 +65,9 @@ import { imageCarousels } from "./src/lib/image-carousels.ts"
 import { tableCellQuotes } from "./src/lib/table-cell-quotes.ts"
 import { wideTables } from "./src/lib/wide-tables.ts"
 
+import { standardSite } from "@chaoticgoodcomputing/astro-standard-site/integration"
+import { standardSite as standardSiteConfig } from "./src/site.config.ts"
+
 import { footnoteCheck } from "./src/integrations/footnote-check.ts"
 import { sidenotes } from "./src/lib/sidenotes.ts"
 
@@ -199,6 +202,9 @@ export default defineConfig({
 
     // The feed, written again with each item's content, from its page (src/lib/feed-content.ts).
     feedContentIntegration(),
+
+    // The address of the site's publication record on ATProto, which proves the site is its.
+    standardSite(standardSiteConfig),
   ],
   markdown: {
     // 08 code themes

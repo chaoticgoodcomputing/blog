@@ -1,0 +1,38 @@
+{
+  "name": "@chaoticgoodcomputing/astro-standard-site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Announces an Astro site's posts as standard.site records on an ATProto account, on any PDS: the site stays where they are published.",
+  "license": "MIT",
+  "//exports": "Source only: no build and no dist. Astro's Vite compiles it, and Node strips its types for the tests and scripts.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./integration": "./src/integration.ts",
+    "./loader": "./src/loader.ts",
+    "./bluesky": "./src/bluesky.ts"
+  },
+  "files": [
+    "src",
+    "lexicons"
+  ],
+  "sideEffects": false,
+  "//scripts": "`lexicons:update` fetches the site.standard lexicons again from their publisher, on the network, and `lexicons:build` generates src/lexicons from them.",
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec \"test/*.test.ts\"",
+    "typecheck": "tsc -p .",
+    "lexicons:update": "lex update",
+    "lexicons:build": "lex build --import-ext .ts --clear"
+  },
+  "dependencies": {
+    "@atproto/lex": "0.8.5"
+  },
+  "peerDependencies": {
+    "astro": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "astro": "^7.3.5",
+    "typescript": "^5.9.3"
+  }
+}

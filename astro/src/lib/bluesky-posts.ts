@@ -21,6 +21,9 @@ export const blueskyPostSchema = z.object({
   /** The post's page on bsky.app. */
   url: z.string(),
   published: z.coerce.date(),
+  /** The post's record, `at://…`, and its version. */
+  uri: z.string(),
+  cid: z.string().optional(),
 })
 export type BlueskyPost = z.infer<typeof blueskyPostSchema>
 
@@ -30,6 +33,7 @@ export interface AuthorFeedItem {
   reason?: unknown
   post: {
     uri: string
+    cid?: string
     record: {
       createdAt: string
       reply?: unknown
@@ -65,7 +69,7 @@ export function postsOfNotes(
     const published = new Date(post.record.createdAt)
     if (note === undefined || url === undefined || Number.isNaN(published.getTime())) continue
     const kept = posts.get(note)
-    if (!kept || published < kept.published) posts.set(note, { note, url, published })
+    if (!kept || published < kept.published) posts.set(note, { note, url, published, uri: post.uri, ...(post.cid !== undefined && { cid: post.cid }) })
   }
   return posts
 }
@@ -74,7 +78,7 @@ export function postsOfNotes(
 const PAGE_SIZE = 100
 
 /** Every post of the account, its replies left out, a page of them at a time. */
-async function fetchAll(handle: string): Promise<AuthorFeedItem[]> {
+export async function fetchAll(handle: string): Promise<AuthorFeedItem[]> {
   const items: AuthorFeedItem[] = []
   let cursor: string | undefined
   do {

@@ -466,16 +466,13 @@ export interface BlueskyConfig {
 }
 
 /**
- * The site's standard.site records, on its Bluesky account, which long-form readers such as Leaflet
- * list its notes from (https://standard.site). The publication's own address is in
- * public/.well-known/site.standard.publication, which proves the site is its.
+ * The site's records on ATProto (https://standard.site), kept by its account, which long-form readers
+ * and Bluesky's link cards know its posts by. Before each build the deploy makes the account's match
+ * the site's (scripts/announce.ts), and each post's page links to its own.
  */
 export interface StandardSiteConfig {
-  /**
-   * Each note's document record, `at://…`, by the note's address from the site's root. The note's
-   * page links to it, which proves the record is the page's.
-   */
-  documents: Record<string, string>
+  /** The publication's record, `at://…`: the site itself. */
+  publication: string
 }
 
 /** A source of a note's discussion: what it links to under the note, and the mentions it gives. */

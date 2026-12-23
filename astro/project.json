@@ -50,6 +50,19 @@
       "outputs": [ "{projectRoot}/dist" ],
       "parallelism": false
     },
+    "announce": {
+      "//": "Makes the posts' records on ATProto match the site's posts (scripts/announce.ts), from the assembled vault: the deploy runs it before the build. Writes to the network, with ATPROTO_POST_KEY; `nx run astro:announce --args=--dry-run` says what it would write, and needs no password. The first run is `--args=--backfill`.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run announce {args.args}",
+        "cwd": "{projectRoot}",
+        "args": ""
+      },
+      "dependsOn": [
+        "vault"
+      ],
+      "cache": false
+    },
     "tag-names": {
       "//": "Read-only: fails when two tags share a name, the last level of each, whatever the case (scripts/check-tag-names.ts): the feed lists a note's tags by name alone, and each nested tag's page is also at /tags/<name> (src/lib/tag-names.ts). First the private notes' stubs published (vault:precommit), then the vault assembled from them. Run by git:commit, so no such vault is committed.",
       "executor": "nx:run-commands",

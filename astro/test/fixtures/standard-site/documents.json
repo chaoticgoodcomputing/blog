@@ -1,0 +1,15 @@
+{
+  "records": [
+    {
+      "uri": "at://did:plc:s32mh6y2zypju45mbyvid4wp/site.standard.document/3fixturemodels",
+      "cid": "bafyfixture",
+      "value": {
+        "$type": "site.standard.document",
+        "site": "at://did:plc:s32mh6y2zypju45mbyvid4wp/site.standard.publication/3n5dzryznwc22",
+        "path": "/content/seo/small-models",
+        "title": "Small Models",
+        "publishedAt": "2026-03-05T00:00:00.000Z"
+      }
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 # Builds the site with Astro (astro/) and publishes it to the `pages` branch, which GitHub Pages
 # serves at blog.chaoticgood.computer (#81). Deliberately minimal for now: no
 # tests, no affected check; every push to main rebuilds and redeploys the whole site
-# (astro/docs/cutover/deploy.md). After a deploy, the IndexNow job tells Bing and the other IndexNow
+# (astro/docs/cutover/deploy.md). Before the build, the posts' records on ATProto are made to match
+# the notes (astro/scripts/announce.ts). After a deploy, the IndexNow job tells Bing and the other IndexNow
 # engines which pages it changed, the WebSub job tells the feed's hub when the feed changed, the
 # webmention job sends the webmentions it owes the sites its notes link to, the Bluesky job posts
 # each feed item @chaoticgood.computer hasn't yet, and after a push's deploy, the email job drafts a
@@ -121,6 +122,16 @@ jobs:
           path: astro/node_modules/.astro/share-cards
           key: share-cards-${{ github.sha }}
           restore-keys: share-cards-
+
+      # The posts' records on ATProto are made to match the notes before the build, so that a new
+      # post's page links to its record from its first deploy, before Bluesky first reads the page
+      # (astro/scripts/announce.ts). A failure is reported and holds no deploy back: the next one
+      # makes up for it. It creates at most ten records at once, and deletes at most three.
+      - name: Announce the posts on ATProto
+        continue-on-error: true
+        env:
+          ATPROTO_POST_KEY: ${{ secrets.ATPROTO_POST_KEY }}
+        run: pnpm nx run astro:announce
 
       # Search, the share cards, the mirrors and the attachments are all made by the build itself,
       # through its integrations and endpoints.
@@ -337,7 +348,10 @@ jobs:
           ATPROTO_IDENTIFIER: chaoticgood.computer
           RSS_FILE: pages-content/index.xml
           PAGES_DIR: pages-content
-        run: node .github/workflows/scripts/post-to-bluesky.mjs
+          # astro/src/site.config.ts, `standardSite`.
+          STANDARD_SITE_PUBLICATION: at://did:plc:s32mh6y2zypju45mbyvid4wp/site.standard.publication/3n5dzryznwc22
+        # The package that reads the notes' records is TypeScript, which Node strips.
+        run: node --experimental-strip-types --disable-warning=ExperimentalWarning .github/workflows/scripts/post-to-bluesky.mjs
 
       - name: Deploy again, to link the new posts
         if: steps.post.outputs.posted != '' && steps.post.outputs.posted != '0'

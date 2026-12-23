@@ -2,12 +2,13 @@ import path from "node:path"
 import { defineCollection } from "astro:content"
 import { glob, type Loader, type LoaderContext } from "astro/loaders"
 import { z } from "astro/zod"
+import { documentsLoader } from "@chaoticgoodcomputing/astro-standard-site/loader"
 import { assembleVault, readManifest } from "./lib/assembly.ts"
 import { getLinksDigest } from "./lib/notes.ts"
 import { mentionSchema, mentionsLoader } from "./lib/mentions.ts"
 import { blueskyPostSchema, blueskyPostsLoader } from "./lib/bluesky-posts.ts"
 import { hackerNewsLoader, hackerNewsThreadSchema } from "./lib/hacker-news.ts"
-import { bluesky, discussion, hackerNews, webmentions } from "./site.config.ts"
+import { bluesky, discussion, hackerNews, standardSite, webmentions } from "./site.config.ts"
 import { VAULT_ROOT, refreshVault, slugFor } from "./lib/vault.ts"
 
 /**
@@ -117,4 +118,11 @@ const hackerNewsThreads = defineCollection({
   schema: hackerNewsThreadSchema,
 })
 
-export const collections = { notes, mentions, blueskyPosts, hackerNewsThreads }
+// Each post's record on ATProto, by the post's address, which its page links to (Seo.astro). With
+// `STANDARD_DOCUMENTS_FILE`, they are read from that file: the end-to-end suite's.
+const standardDocuments = defineCollection({
+  loader: documentsLoader({ publication: standardSite.publication, file: process.env.STANDARD_DOCUMENTS_FILE }),
+  schema: z.object({ uri: z.string() }),
+})
+
+export const collections = { notes, mentions, blueskyPosts, hackerNewsThreads, standardDocuments }

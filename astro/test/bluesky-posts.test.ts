@@ -40,6 +40,7 @@ test("each note's post is the account's first post whose link card is the note's
     note: "/content/a",
     url: "https://bsky.app/profile/example.com/post/older",
     published: new Date("2026-11-01T00:00:00Z"),
+    uri: "at://did:plc:abc/app.bsky.feed.post/older",
   })
 })
 

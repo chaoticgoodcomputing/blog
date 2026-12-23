@@ -3,11 +3,9 @@
 // the pages, src/integrations/feed-content.ts writes it again, each item with its page's content.
 
 import type { RSSFeedItem, RSSOptions } from "@astrojs/rss"
-import type { Vault } from "@chaoticgoodcomputing/obsidian-markdown"
 import { feed, site as siteConfig } from "../site.config.ts"
 import { formerAddress } from "./former-addresses.ts"
-import { isFragment, newestFirst, type Note } from "./notes.ts"
-import { readingMinutes } from "./reading-time.ts"
+import { isAnnounced, newestFirst, type Note } from "./notes.ts"
 
 /**
  * What a feed reader knows a note's item by: the address the site's feed has always written for
@@ -44,28 +42,24 @@ export function feedCategories(tags: string[], excluded: string[] = feed.exclude
 }
 
 /**
- * The notes the feed holds, newest first: each article whose page is neither private nor a fragment,
- * up to `limit`. What the feed holds is also what the deploy posts to Bluesky.
+ * The notes the feed holds, newest first: each announced note (./notes.ts), up to `limit`. What the
+ * feed holds is also what the deploy posts to Bluesky.
  */
 export const feedNotes = (notes: Note[], limit = feed.limit): Note[] =>
   notes
-    .filter((note) => note.isArticle && !note.isPrivate && !isFragment(note.tags))
+    .filter(isAnnounced)
     .sort(newestFirst)
     .slice(0, limit)
 
 /**
  * The feed's items from `notes`, newest first: each of `feedNotes`. `site` is the site's address,
- * which an item's identifier is written against, and `vault` the vault the notes are of. With
- * `content`, an item has its note's page's content where `content` gives it some.
+ * which an item's identifier is written against. With `content`, an item has its note's page's
+ * content where `content` gives it some.
  */
 export function feedItems(
   notes: Note[],
   site: URL,
-  {
-    limit = feed.limit,
-    vault,
-    content,
-  }: { limit?: number; vault: Vault; content?: (note: Note) => string | undefined },
+  { limit = feed.limit, content }: { limit?: number; content?: ((note: Note) => string | undefined) | undefined } = {},
 ): RSSFeedItem[] {
   return feedNotes(notes, limit)
     .map((note) => {
@@ -75,9 +69,8 @@ export function feedItems(
         title: note.title,
         link: note.url,
         pubDate: note.date,
-        // An item with no description of its own is described by how long it takes to read, as
-        // the site's feed has always described one, so that a reader has a line under its title.
-        description: note.description ?? `(${readingMinutes(note, vault)} min read)`,
+        // Its author's own: a note without one is not announced (./notes.ts).
+        description: note.writtenDescription,
         categories: feedCategories(note.tags),
         ...(html !== undefined && { content: html }),
         // @astrojs/rss writes an item's link as its identifier, which is right wherever the two
@@ -93,14 +86,13 @@ export function feedItems(
 export function feedOptions(
   notes: Note[],
   site: URL,
-  vault: Vault,
   content?: (note: Note) => string | undefined,
 ): RSSOptions {
   return {
     title: siteConfig.title,
     description: `Last ${feed.limit} notes on ${siteConfig.title}`,
     site,
-    items: feedItems(notes, site, content ? { vault, content } : { vault }),
+    items: feedItems(notes, site, { content }),
     xmlns: { atom: "http://www.w3.org/2005/Atom" },
     // Its WebSub hub, and its own address, which a hub knows it by (https://www.w3.org/TR/websub/#discovery).
     customData: [

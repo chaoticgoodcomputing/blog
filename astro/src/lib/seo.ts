@@ -2,7 +2,7 @@
 // address, whether it asks to be indexed, its Open Graph tags, and its JSON-LD. The head prints it
 // (src/components/Seo.astro).
 
-import { footer, seo, site as siteConfig, standardSite } from "../site.config.ts"
+import { footer, seo, site as siteConfig } from "../site.config.ts"
 import type { ArticleType, SeoConfig } from "../site.config.types.ts"
 import type { Note, UnpublishedNote } from "./notes.ts"
 import { markdownCopyUrl } from "./markdown-copies.ts"
@@ -44,8 +44,6 @@ export interface PageHead {
   }
   /** The whole address of its Markdown copy, on a discoverable note's page (./markdown-copies.ts). */
   markdown?: string
-  /** Its standard.site document record, `at://…`, where it has one. */
-  document?: string
   /** Its JSON-LD: an article's on an article's page, the website's on the home page, else none. */
   structuredData?: Record<string, unknown>
 }
@@ -81,15 +79,12 @@ export function headOf(page: PageProps, context: HeadContext): PageHead {
   // A note's page, the home page among them, has a copy when it is discoverable; a tag's page has none.
   const copied = isDiscoverable(page) && page.note !== undefined && page.kind !== "tag"
 
-  const document = standardSite.documents[page.url]
-
   return {
     title: `${page.title}${siteConfig.titleSuffix}`,
     description,
     canonical,
     indexable,
     ...(copied && { markdown: new URL(markdownCopyUrl(page.url), site).href }),
-    ...(document && { document }),
     openGraph: {
       type: article ? "article" : "website",
       siteName: siteConfig.title,

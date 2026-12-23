@@ -8,6 +8,7 @@
 //
 // The share card, `og:image` and `twitter:image`, and with it which card Twitter draws, is
 // ShareCard.astro's.
+import { getCollection } from "astro:content"
 import icon from "../assets/icon.png"
 import type { PageProps } from "../lib/page.ts"
 import { headOf } from "../lib/seo.ts"
@@ -19,6 +20,8 @@ type Props = { page: PageProps }
 const { page } = Astro.props
 const site = Astro.site!
 // The publisher's logo is the site's icon, as Astro builds it.
+// The page's record on ATProto, which the link proves is the page's (site.config.ts, `standardSite`).
+const [document] = await getCollection("standardDocuments", ({ id }) => id === page.url)
 const head = headOf(page, { site, logo: new URL(icon.src, site).href })
 
 // A `</script>` in a title must not end the script element, so every `<` is written as JSON's
@@ -34,7 +37,7 @@ const tab = import.meta.env.DEV ? `[LOCAL] ${head.title}` : head.title
 <link rel="canonical" href={head.canonical} />
 {!head.indexable && <meta name="robots" content="noindex" />}
 {head.markdown && <link rel="alternate" type="text/markdown" href={head.markdown} />}
-{head.document && <link rel="site.standard.document" href={head.document} />}
+{document && <link rel="site.standard.document" href={document.data.uri} />}
 
 <meta property="og:type" content={head.openGraph.type} />
 <meta property="og:site_name" content={head.openGraph.siteName} />

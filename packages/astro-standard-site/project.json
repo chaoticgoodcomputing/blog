@@ -1,0 +1,24 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "@chaoticgoodcomputing/astro-standard-site",
+  "root": "packages/astro-standard-site",
+  "sourceRoot": "packages/astro-standard-site/src",
+  "projectType": "library",
+  "tags": ["astro", "astro:lib"],
+  "targets": {
+    "test": {
+      "//": "Against a stand-in PDS on this machine, never the network. No build target: the Astro site compiles the source.",
+      "executor": "nx:run-commands",
+      "options": { "command": "pnpm run test", "cwd": "{projectRoot}" }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": { "command": "pnpm run typecheck", "cwd": "{projectRoot}" }
+    },
+    "lexicons": {
+      "//": "Run by hand, on the network: fetches the site.standard lexicons again from their publisher into lexicons/, pinned by content in lexicons.json, and generates src/lexicons from them. The type check then shows what a change to the protocol breaks.",
+      "executor": "nx:run-commands",
+      "options": { "commands": ["pnpm run lexicons:update", "pnpm run lexicons:build"], "parallel": false, "cwd": "{projectRoot}" }
+    }
+  }
+}

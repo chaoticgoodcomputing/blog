@@ -10,6 +10,9 @@ const ATPROTO_IDENTIFIER = process.env.ATPROTO_IDENTIFIER
 const ATPROTO_POST_KEY = process.env.ATPROTO_POST_KEY
 const RSS_FILE = process.env.RSS_FILE
 const PAGES_DIR = process.env.PAGES_DIR || "pages-content"
+// The publication's record on ATProto (astro/src/site.config.ts, `standardSite`). With none, a post's
+// card is a plain link.
+const STANDARD_SITE_PUBLICATION = process.env.STANDARD_SITE_PUBLICATION
 const DRY_RUN_DIR = "content/public/assets/bsky-tests"
 const BSKY_HANDLE = "chaoticgood.computer"
 
@@ -145,9 +148,44 @@ async function uploadImageBlob(accessJwt, did, imageSource) {
 }
 
 /**
+ * What ties the posts to their notes' records on ATProto, which the deploy made before the build
+ * (astro/scripts/announce.ts): `refsOf`, a note's record and the publication's, which Bluesky draws
+ * the link card as an article by, and `refer`, which has a note's record refer to its post. Nothing
+ * here stops a post: without the records, it is made with a plain card.
+ */
+async function openRecords() {
+  if (!STANDARD_SITE_PUBLICATION) return undefined
+  try {
+    const src = "../../../packages/astro-standard-site/src"
+    const { associatedRefs, readRecords, referToPost } = await import(`${src}/bluesky.ts`)
+    const { parseAtUri, signIn } = await import(`${src}/pds.ts`)
+    const records = await readRecords(STANDARD_SITE_PUBLICATION)
+    const pathOf = (url) => new URL(url).pathname
+    return {
+      refsOf: (url) => associatedRefs(pathOf(url), records),
+      async refer(url, post) {
+        const session = await signIn({ did: parseAtUri(STANDARD_SITE_PUBLICATION).did, password: ATPROTO_POST_KEY })
+        await referToPost(session, pathOf(url), post, records)
+      },
+    }
+  } catch (error) {
+    console.warn(`  ⚠️  Posting without the notes' records: ${error.message}`)
+    return undefined
+  }
+}
+
+/** A post's link card, with `refs`, the records it is of, where there are any. */
+export const linkCard = ({ url, title, description, refs }) => ({
+  uri: url,
+  title,
+  description,
+  ...(refs && { associatedRefs: refs }),
+})
+
+/**
  * Create a post on Bluesky with external link embed
  */
-async function createPost(accessJwt, did, text, url, title, description) {
+async function createPost(accessJwt, did, text, url, title, description, refs) {
   const record = {
     $type: "app.bsky.feed.post",
     text: text,
@@ -155,11 +193,7 @@ async function createPost(accessJwt, did, text, url, title, description) {
   }
 
   // Build external embed with title and description
-  const external = {
-    uri: url,
-    title: title,
-    description: description,
-  }
+  const external = linkCard({ url, title, description, refs })
 
   // Use OG image from pages branch checkout
   const ogImagePath = getOgImagePath(url)
@@ -341,6 +375,7 @@ async function main() {
   } else {
     // Live mode: actually post to Bluesky
     let newPosts = 0
+    const records = unpostedItems.length > 0 ? await openRecords() : undefined
     for (const item of unpostedItems) {
       const link = item.link[0]
       const title = item.title[0]
@@ -350,9 +385,17 @@ async function main() {
       console.log(`  URL: ${link}`)
 
       try {
-        await createPost(accessJwt, did, postText(title, description), link, title, description)
+        const refs = records?.refsOf(link)
+        const post = await createPost(accessJwt, did, postText(title, description), link, title, description, refs)
         newPosts++
-        console.log(`  ✓ Posted successfully`)
+        console.log(`  ✓ Posted successfully${refs ? ", as an article" : ""}`)
+        // Once posted, a note is never posted again, so a failure here must not look like one of
+        // posting. The next deploy's announce fills the reference in.
+        if (refs) {
+          await records
+            .refer(link, { uri: post.uri, cid: post.cid })
+            .catch((error) => console.warn(`  ⚠️  The note's record doesn't refer to its post yet: ${error.message}`))
+        }
 
         // Rate limiting: createRecord costs 3 points, limit is 5000 points/hour = 1666 creates/hour
         // Wait 3 seconds between posts to stay well under the limit (~1200 posts/hour max)

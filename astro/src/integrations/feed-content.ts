@@ -11,8 +11,7 @@ import { getDrawingPngs } from "../lib/drawings.ts"
 import { feedContent } from "../lib/feed-content.ts"
 import { feedNotes, feedOptions } from "../lib/feed.ts"
 import { builtFileOf } from "../lib/built-files.ts"
-import { getPublicNotes, type Note } from "../lib/notes.ts"
-import { getVault } from "../lib/vault.ts"
+import { getPublicNotes, lacksDescription, type Note } from "../lib/notes.ts"
 
 export function feedContentIntegration(): AstroIntegration {
   let site: URL
@@ -33,8 +32,12 @@ export function feedContentIntegration(): AstroIntegration {
           const file = path.join(out, builtFileOf(note.url))
           content.set(note, feedContent(note, await fs.readFile(file, "utf8"), site, pngs))
         }
-        await fs.writeFile(path.join(out, "index.xml"), await getRssString(feedOptions(notes, site, getVault(), (note) => content.get(note))))
+        await fs.writeFile(path.join(out, "index.xml"), await getRssString(feedOptions(notes, site, (note) => content.get(note))))
         logger.info(`The feed, with the content of its ${content.size} items.`)
+        // The commit hook asks for each post's description, but can be skipped.
+        for (const note of notes.filter(lacksDescription)) {
+          logger.warn(`${note.file.path} has no description, so it is not announced: not in the feed, on Bluesky or on ATProto.`)
+        }
       },
     },
   }

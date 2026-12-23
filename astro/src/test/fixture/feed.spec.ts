@@ -41,6 +41,8 @@ test("an article under a private tag is not in the feed, nor is a note that is n
   const titles = (await readFeed(page, request, FEED)).map((item) => item.title)
   expect(titles).toContain("Alpha")
   expect(titles).not.toContain("Private Article")
+  // An article whose author gave it no description.
+  expect(titles).not.toContain("Undescribed")
   expect(titles).not.toContain("Secret")
   expect(titles).not.toContain("Fixture Home")
 })

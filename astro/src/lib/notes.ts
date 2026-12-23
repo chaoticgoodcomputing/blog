@@ -127,6 +127,19 @@ export const isPrivate = (tags: Iterable<string>): boolean => underAny(tags, sit
 /** Whether tags make a page a fragment, listed on its tags' pages but not the home page or the feed: one is a fragment tag, or under one. */
 export const isFragment = (tags: Iterable<string>): boolean => underAny(tags, site.fragments.tags)
 
+/**
+ * Whether a note is announced: listed in the feed, posted to Bluesky, and given a record on ATProto.
+ * An article that is neither private nor a fragment, with a description its author wrote, since each
+ * of those shows it. The commit hook asks for one (content/utils/guard-descriptions.ts); a note that
+ * comes without is published, and announced nowhere.
+ */
+export const isAnnounced = (note: Note): boolean => isPost(note) && note.writtenDescription !== undefined
+
+/** Whether a note would be announced but for having no description of its own. */
+export const lacksDescription = (note: Note): boolean => isPost(note) && note.writtenDescription === undefined
+
+const isPost = (note: Note): boolean => note.isArticle && !note.isPrivate && !isFragment(note.tags)
+
 export interface NoteIndex {
   /** The published notes, in the vault's order, which is by path. */
   notes: Note[]

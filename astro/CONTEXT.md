@@ -119,8 +119,26 @@ A published note whose page is not private, as a listing shows it.
 _Avoid_: entry, item
 
 **Article**:
-A note under one of the site's article folders. The feed holds the articles that are posts.
+A note under one of the site's article folders. The feed holds the articles that are announced.
 _Avoid_: blog post
+
+**Announced note**:
+An article the site tells other places about: in the feed, by a Bluesky post and by a document
+record. It is not private, a fragment or a draft, and its author gave it a `description`, which each
+of those shows. A post with none keeps its page and is announced nowhere; the commit hook refuses
+one (`content/utils/guard-descriptions.ts`), and the build warns of one that came past it.
+_Avoid_: published note (that is any with a page)
+
+**Document record**:
+An announced note's `site.standard.document` on the site's ATProto account: its title, description,
+dates, tags and address, never its text. Long-form readers such as Leaflet list the note by it, and
+Bluesky draws the note's link card as an article by it. The deploy makes the records match the notes
+before it builds (`scripts/announce.ts`), and the note's page links to its own.
+_Avoid_: ATProto post, cross-post
+
+**Publication record**:
+The `site.standard.publication` that every document record is of: the site itself. Site
+configuration's `standardSite`; `/.well-known/site.standard.publication` proves the site is its.
 
 **Article type**:
 The schema.org type an article's page says it is in its JSON-LD (`TechArticle`, `HowTo`), and its
