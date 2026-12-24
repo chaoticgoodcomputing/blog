@@ -1,0 +1,116 @@
+---
+// A dialog over the page, which any button with `data-opens` and its `id` opens, in place of the one
+// that is open, if one is. Its content is the default slot, under its heading. The ✕ in its corner,
+// Escape, a click outside its box and sending a form in it close it.
+import { Icon } from "astro-icon/components"
+
+interface Props {
+  id: string
+  /** What it is called, over its content. */
+  heading: string
+}
+
+const { id, heading } = Astro.props
+---
+
+<page-dialog>
+  <dialog id={id} aria-labelledby={`${id}-heading`}>
+    <div class="inside">
+      <h3 id={`${id}-heading`}>{heading}</h3>
+      <slot />
+      {/* Last, so that what opens with the focus is the content's first control. */}
+      <button type="button" class="close" aria-label="Close" title="Close">
+        <Icon name="mdi:close" is:inline width="1.25em" height="1.25em" aria-hidden="true" />
+      </button>
+    </div>
+  </dialog>
+</page-dialog>
+
+<script>
+  class PageDialog extends HTMLElement {
+    connectedCallback() {
+      const dialog = this.querySelector("dialog")!
+      for (const button of document.querySelectorAll(`[data-opens="${dialog.id}"]`)) {
+        button.addEventListener("click", () => {
+          // Closed first, so that the focus goes back to what opened the first of them in the end.
+          document.querySelector<HTMLDialogElement>("page-dialog > dialog[open]")?.close()
+          dialog.showModal()
+        })
+      }
+      dialog.querySelector(".close")!.addEventListener("click", () => dialog.close())
+      dialog.addEventListener("submit", () => dialog.close())
+      // A click outside the dialog's box lands on the dialog itself, behind its backdrop.
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close()
+      })
+    }
+  }
+
+  customElements.define("page-dialog", PageDialog)
+</script>
+
+<style>
+  dialog {
+    box-sizing: border-box;
+    width: min(24rem, 100% - 2rem);
+    padding: 0;
+    border: 1px solid var(--lightgray);
+    border-radius: 0.5rem;
+    background: var(--light);
+    color: var(--darkgray);
+    font-size: 1rem;
+    text-align: start;
+    box-shadow: 0 1rem 3rem var(--shadow);
+  }
+
+  dialog::backdrop {
+    background: var(--scrim);
+    backdrop-filter: blur(2px);
+  }
+
+  /* The padding is the content's, so that a click on it is not one outside the box. */
+  .inside {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  .inside > :global(p) {
+    margin: 0;
+  }
+
+  /* Clear of the button in the corner, on both sides, so that it is centred. */
+  h3 {
+    margin: 0;
+    padding-inline: 1.5rem;
+    text-align: center;
+  }
+
+  .close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.25rem;
+    background: none;
+    color: var(--darkgray);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .close:hover {
+    background: var(--lightgray);
+    color: var(--dark);
+  }
+
+  .close :global(svg) {
+    fill: currentColor;
+  }
+</style>

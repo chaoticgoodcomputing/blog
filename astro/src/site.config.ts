@@ -26,6 +26,7 @@ import type {
   ShortcodeDictionary,
   SiteConfig,
   StandardSiteConfig,
+  SubscribeConfig,
   TagDictionary,
   TagListConfig,
   TrailConfig,
@@ -147,6 +148,42 @@ export const footer: FooterConfig = {
     previous: "https://xn--sr8hvo.ws/previous",
     next: "https://xn--sr8hvo.ws/next",
   },
+}
+
+export const subscribe: SubscribeConfig = {
+  title: "Thanks for reading!",
+  // `[any words](subscribe)` and `[any words](share)` each open their dialog. Keep one of each.
+  message: `Congratulations: you made it to the end! My writing can be weird and long, so it means a ton that you made it this far. If you found this post interesting, consider [subscribing](subscribe) for updates about new posts or [sharing](share) it with the people in your life cursed enough to find this type of stuff interesting!
+  
+  \t-- Spencer`,
+  headings: { subscribe: "Subscribe", share: "Share" },
+  ways: [
+    { label: "Email", icon: "mdi:email", buttondown: "chaoticgoodcomputing", description: "The newsletter, by email:" },
+    // A feed is for a reader's own app, and a browser shows it as code.
+    { label: "RSS", icon: "mdi:rss", url: "/index.xml", copied: "RSS feed address copied!" },
+    // One account works on them all. Bluesky's is the site's own account, and the others' are of its
+    // publication record (`standardSite` below), or on Pckt, of the account that has it.
+    {
+      label: "Atmosphere",
+      icon: "mdi:at",
+      description: "Follow with your Bluesky or other Atmosphere account, on:",
+      services: [
+        { label: "Bluesky", icon: "custom:bluesky", url: "https://bsky.app/profile/chaoticgood.computer" },
+        {
+          label: "Leaflet",
+          icon: "mdi:leaf",
+          url: "https://leaflet.pub/lish/did:plc:s32mh6y2zypju45mbyvid4wp/3n5dzryznwc22/subscribe",
+        },
+        { label: "Pckt", icon: "mdi:notebook", url: "https://pckt.blog/@did:plc:s32mh6y2zypju45mbyvid4wp" },
+        {
+          label: "Redthat",
+          icon: "mdi:forum",
+          url: "https://redth.at/publication/did:plc:s32mh6y2zypju45mbyvid4wp/3n5dzryznwc22",
+        },
+      ],
+    },
+    { label: "LinkedIn", icon: "mdi:linkedin", url: "https://www.linkedin.com/in/spelkington" },
+  ],
 }
 
 export const lists: ListsConfig = { show: 5, more: 5 }

@@ -1,0 +1,136 @@
+---
+// The ways to hear of a new note: each a link, or a button that opens a dialog. Which ones, and in
+// what order, is site configuration's `subscribe`. They are listed in a dialog, which
+// SubscribeAndShare.astro opens, and styles the `.options`, `.option` and `.status` of.
+//
+// The newsletter's dialog is a plain form, which the browser sends to Buttondown itself, in a new tab
+// where Buttondown answers: the site never sees the address, and nothing is asked of Buttondown until
+// then. A dialog of services is links to each one's own page, where the reader signs in. A link with
+// `copied` copies its address and says so; it is a link still, to open in a new tab, or to follow
+// where it can't be copied.
+import { Icon } from "astro-icon/components"
+import { newTab } from "../lib/external-links.ts"
+import { iconName } from "../lib/icons.ts"
+import { subscribe } from "../site.config.ts"
+import Dialog from "./Dialog.astro"
+import ServicesDialog from "./ServicesDialog.astro"
+
+const { headings, ways } = subscribe
+const icon = { "is:inline": true, width: "1.15em", height: "1.15em", "aria-hidden": "true" } as const
+---
+
+<subscribe-box>
+  <Dialog id="offer-subscribe" heading={headings.subscribe}>
+    <ul class="options">
+      {
+        ways.map((way, index) => (
+          <li>
+            {"url" in way ? (
+              <a class="option" href={way.url} data-copied={way.copied} {...newTab(way.url, Astro.site!)}>
+                <Icon name={iconName(way.icon)} {...icon} />
+                {way.label}
+              </a>
+            ) : (
+              <button type="button" class="option" data-opens={`subscribe-${index}`} aria-haspopup="dialog">
+                <Icon name={iconName(way.icon)} {...icon} />
+                {way.label}
+              </button>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="status" role="status"></p>
+  </Dialog>
+  {
+    ways.map((way, index) => {
+      const id = `subscribe-${index}`
+      if ("services" in way) {
+        return <ServicesDialog id={id} heading={way.label} description={way.description} services={way.services} />
+      }
+      if (!("buttondown" in way)) return null
+      return (
+        <Dialog id={id} heading={way.label}>
+          <form
+            action={`https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(way.buttondown)}`}
+            method="post"
+            target="_blank"
+          >
+            <label for={`${id}-email`}>{way.description}</label>
+            <input
+              id={`${id}-email`}
+              type="email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+            <button type="submit">Subscribe</button>
+          </form>
+        </Dialog>
+      )
+    })
+  }
+</subscribe-box>
+
+<script>
+  /** Copies the address of a link with `data-copied` when it is clicked, then says so. */
+  class SubscribeBox extends HTMLElement {
+    connectedCallback() {
+      const status = this.querySelector(".status")!
+      for (const link of this.querySelectorAll<HTMLAnchorElement>("a[data-copied]")) {
+        link.addEventListener("click", (event) => {
+          // A click for a new tab or window is the browser's.
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          event.preventDefault()
+          // Rejected where the reader's browser doesn't allow it, and absent off HTTPS.
+          Promise.resolve()
+            .then(() => navigator.clipboard.writeText(link.href))
+            .then(
+              () => (status.textContent = link.dataset.copied!),
+              () => location.assign(link.href),
+            )
+        })
+      }
+    }
+  }
+
+  customElements.define("subscribe-box", SubscribeBox)
+</script>
+
+<style>
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* The text is 1rem: a phone's browser zooms in on a field with any smaller. */
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--lightgray);
+    border-radius: 0.5rem;
+    background: var(--light);
+    color: var(--dark);
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  form button {
+    align-self: flex-end;
+    padding: 0.35rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    background: var(--secondary);
+    color: var(--light);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  form button:hover {
+    background: var(--dark);
+  }
+</style>

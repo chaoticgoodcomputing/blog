@@ -1,4 +1,4 @@
-import { trail as settings } from "../../site.config.ts"
+import { subscribe, trail as settings } from "../../site.config.ts"
 import { TRAIL_KEY } from "../../lib/trail.ts"
 import { expect, expectAt, openGraphColumn, test } from "../site.ts"
 
@@ -7,6 +7,8 @@ import { expect, expectAt, openGraphColumn, test } from "../site.ts"
 // destination, which links back; alpha links to beta.
 const start = "/client-side-navigation/start"
 const destination = "/client-side-navigation/destination"
+// A note with the ways to share it under it.
+const shared = "/content/notes/alpha"
 
 // The notes of the trail before the note shown, as the page's address carries them.
 const before = (page: import("@playwright/test").Page) => () => new URL(page.url()).searchParams.getAll(TRAIL_KEY)
@@ -82,42 +84,47 @@ test("on a phone, the site's name in the bar is a fresh start too", async ({ pag
 
 test("the copy-link button copies the page's own address, with none of the trail, and says so", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
-  await page.goto(`${destination}?trail=${start}`)
+  await page.goto(`${shared}?trail=${start}`)
+  await page.locator("[data-opens=offer-share]").click()
   const copy = page.getByRole("button", { name: "Copy link" })
   await copy.click()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "https://blog.chaoticgood.computer/client-side-navigation/destination",
+    "https://blog.chaoticgood.computer/content/notes/alpha",
   )
-  await expect(page.getByRole("status")).toHaveText("Copied")
-  await expect(page.getByRole("status")).toBeHidden()
+  await expect(page.locator("share-links").getByRole("status")).toHaveText("Copied")
+  await expect(page.locator("share-links").getByRole("status")).toBeHidden()
 })
 
 test("the QR code button shows the page's own address as a QR code, with none of the trail, until it is closed", async ({ page }) => {
-  await page.goto(`${destination}?trail=${start}`)
+  await page.goto(`${shared}?trail=${start}`)
+  await page.locator("[data-opens=offer-share]").click()
   const badge = page.getByRole("button", { name: "QR code" })
   await badge.click()
-  const dialog = page.getByRole("dialog", { name: "A QR code for this page" })
+  const dialog = page.getByRole("dialog", { name: "QR code" })
   await expect(dialog).toBeVisible()
-  const address = "https://blog.chaoticgood.computer/client-side-navigation/destination"
+  const address = "https://blog.chaoticgood.computer/content/notes/alpha"
   await expect(dialog.getByRole("img", { name: `A QR code for ${address}` }).locator("svg")).toBeVisible()
   await expect(dialog.locator(".qr-address")).toHaveText(address)
 
   await page.keyboard.press("Escape")
   await expect(dialog).toBeHidden()
+  await page.locator("[data-opens=offer-share]").click()
   await badge.click()
   await dialog.getByRole("button", { name: "Close" }).click()
   await expect(dialog).toBeHidden()
 })
 
 test("the services' share links go to their share intents for the page's own address, in a new tab", async ({ page }) => {
-  await page.goto(`${destination}?trail=${start}`)
-  const address = "https://blog.chaoticgood.computer/client-side-navigation/destination"
-  const shares = page.getByRole("list", { name: "Share on:" })
+  await page.goto(`${shared}?trail=${start}`)
+  await page.locator("[data-opens=offer-share]").click()
+  const address = "https://blog.chaoticgood.computer/content/notes/alpha"
+  const shares = page.getByRole("dialog", { name: subscribe.headings.share })
   for (const [name, origin] of [
     ["Bluesky", "https://bsky.app"],
     ["Hacker News", "https://news.ycombinator.com"],
-    ["LinkedIn", "https://www.linkedin.com"],
-    ["X", "https://x.com"],
+    // Not offered for now (src/lib/share.ts).
+    // ["LinkedIn", "https://www.linkedin.com"],
+    // ["X", "https://x.com"],
   ] as const) {
     const link = shares.getByRole("link", { name, exact: true })
     await expect(link).toHaveAttribute("target", "_blank")
@@ -133,6 +140,4 @@ test("the title is centred on the note, with nothing beside it", async ({ page }
   const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!
   const header = (await page.locator("main > header").boundingBox())!
   expect(Math.abs(middle(title) - middle(header))).toBeLessThan(2)
-  const shares = (await page.getByRole("list", { name: "Share on:" }).boundingBox())!
-  expect(shares.y).toBeGreaterThanOrEqual(title.y + title.height - 1)
 })

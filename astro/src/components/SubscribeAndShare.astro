@@ -1,0 +1,133 @@
+---
+// What a reader can do with a page they liked: hear of the next one (Subscribe.astro), and pass this
+// one on (ShareLinks.astro). It is a line of site configuration's own words (`subscribe`), in which a
+// link opens the dialog of each. A way that needs a dialog of its own opens it in place of that one.
+//
+// Each dialog has a list, `.options`, of an `.option` to a row, a link or a button, which are styled
+// here for both.
+import { subscribe } from "../site.config.ts"
+import ShareLinks from "./ShareLinks.astro"
+import Subscribe from "./Subscribe.astro"
+
+interface Props {
+  title: string
+  /** The page's address from the site's root. */
+  url: string
+}
+
+const { title: heading, message } = subscribe
+// Its paragraphs, each split at its links, `[words](subscribe)`: plain text, a link's words, what it
+// opens, and so on.
+const paragraphs = message.split(/\n\s*\n/).map((text) => text.trim().split(/\[([^\]]+)\]\((subscribe|share)\)/))
+---
+
+<section class="subscribe-and-share" aria-labelledby="offer">
+  <h2 id="offer">{heading}</h2>
+  <div class="message">
+    {
+      paragraphs.map((parts) => (
+        <p>
+          {parts.map((part, index) => {
+            if (index % 3 === 0) return part
+            if (index % 3 === 2) return null
+            return <button type="button" class="opener" data-opens={`offer-${parts[index + 1]}`} aria-haspopup="dialog">{part}</button>
+          })}
+        </p>
+      ))
+    }
+  </div>
+  <Subscribe />
+  <ShareLinks {...Astro.props} />
+</section>
+
+<style>
+  .subscribe-and-share {
+    margin-bottom: 1.5rem;
+    color: var(--darkgray);
+  }
+
+  /* Set as the note's own text is (src/styles/prose/note-body.css), but smaller. */
+  .message {
+    font-size: var(--text-small);
+    overflow-wrap: anywhere;
+  }
+
+  .message > :first-child {
+    margin-top: 0;
+  }
+
+  .message > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* A second-level heading, as the sections after it are, but quieter: the size of a third. */
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: var(--text-h3);
+    text-align: center;
+  }
+
+  /* A button, as it opens a dialog and goes nowhere, that reads as a link in its sentence. */
+  .opener {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--secondary);
+    font: inherit;
+    font-weight: 600;
+    text-align: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+  }
+
+  .opener:hover {
+    color: var(--tertiary);
+  }
+
+  .subscribe-and-share :global(.options) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* As wide as its dialog, so that all of the row can be clicked. */
+  .subscribe-and-share :global(.option) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: none;
+    color: var(--darkgray);
+    font: inherit;
+    font-weight: 600;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .subscribe-and-share :global(.option:hover) {
+    background: var(--lightgray);
+    color: var(--dark);
+  }
+
+  .subscribe-and-share :global(.option svg) {
+    flex: none;
+    fill: currentColor;
+  }
+
+  /* What a list says it has just done. */
+  .subscribe-and-share :global(.status) {
+    margin: 0.75rem 0 0;
+    text-align: center;
+  }
+
+  .subscribe-and-share :global(.status:empty) {
+    display: none;
+  }
+</style>

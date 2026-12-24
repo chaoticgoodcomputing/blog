@@ -129,6 +129,14 @@ of those shows. A post with none keeps its page and is announced nowhere; the co
 one (`content/utils/guard-descriptions.ts`), and the build warns of one that came past it.
 _Avoid_: published note (that is any with a page)
 
+**Subscribe & Share**:
+The section under each announced note and over a tag page's posts: a line of text, in which one link
+opens a dialog of the ways to hear of a new note, and another a dialog of the ways to share the page.
+A way is a link, or a button: the newsletter's opens a form, which sends the reader's address straight
+to Buttondown, and the ATProto one a list of services, each in place of the first dialog; the feed's copies
+its address. Site configuration's `subscribe`.
+_Avoid_: subscribe box, share panel
+
 **Document record**:
 An announced note's `site.standard.document` on the site's ATProto account: its title, description,
 dates, tags and address, never its text. Long-form readers such as Leaflet list the note by it, and

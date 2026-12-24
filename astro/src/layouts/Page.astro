@@ -2,9 +2,9 @@
 // The site shell: what is around a page's content, on every kind of page. Two columns: the graph
 // column, and the note. The graph column holds the site's title, the search box with the colour
 // scheme switch to the right of it, the local graph over the reader's trail, and the footer.
-// Beside it is the note: its header (title, tags, date, and the ways to share it) over the page's
-// content, and what follows the body under it: its connections, its links and its discussion in one
-// carousel.
+// Beside it is the note: its header (title, tags and date) over the page's content, and what
+// follows the body under it: the ways to subscribe and to share the page, then its connections, its
+// links and its discussion in one carousel.
 //
 // On a desktop the graph column is collapsed to a rail, each of its parts an icon
 // (SidebarRail.astro), until the reader points at it or moves focus into it: then it is drawn whole,
@@ -16,7 +16,8 @@
 // link followed from it loads a page with it closed. What a feature needs to know of the page it
 // reads from `page`, and which kinds of page it is on is said where it is placed.
 import { Icon } from "astro-icon/components"
-import type { PageKind, PageProps } from "../lib/page.ts"
+import { isAnnounced } from "../lib/notes.ts"
+import { isDiscoverable, type PageKind, type PageProps } from "../lib/page.ts"
 import { site } from "../site.config.ts"
 import Base from "./Base.astro"
 
@@ -29,7 +30,6 @@ import TrailNavigation from "../components/TrailNavigation.astro"
 import SidebarRail from "../components/SidebarRail.astro"
 
 import ArticleTitle from "../components/ArticleTitle.astro"
-import ShareLinks from "../components/ShareLinks.astro"
 import DateAndReadingTime from "../components/DateAndReadingTime.astro"
 import TagList from "../components/TagList.astro"
 import PostListing from "../components/PostListing.astro"
@@ -37,6 +37,7 @@ import Connections from "../components/Connections.astro"
 import EntryMeta from "../components/EntryMeta.astro"
 import HomeCard from "../components/HomeCard.astro"
 import SourceLink from "../components/SourceLink.astro"
+import SubscribeAndShare from "../components/SubscribeAndShare.astro"
 
 type Props = PageProps
 
@@ -45,6 +46,10 @@ const on = (...kinds: PageKind[]) => kinds.includes(page.kind)
 // A note's page is an h-entry, for the IndieWeb's readers and Bridgy (EntryMeta.astro). A private
 // page's stub is none.
 const entry = on("note", "annotation") && page.note !== undefined && !page.note.isPrivate
+// Where the ways to subscribe and share are: under an announced note, and over a public tag's posts.
+const offered =
+  (on("note", "annotation") && page.note !== undefined && isAnnounced(page.note)) ||
+  (on("tag") && page.tag !== undefined && isDiscoverable(page))
 ---
 
 <Base {...page}>
@@ -94,12 +99,12 @@ const entry = on("note", "annotation") && page.note !== undefined && !page.note.
           }
           {on("note", "home", "tag", "annotation") && <TagList tags={page.note?.tags ?? []} />}
           {on("note", "tag", "annotation") && <DateAndReadingTime note={page.note} />}
-          {on("note", "home", "tag", "annotation") && <ShareLinks title={page.title} url={page.url} />}
         </header>
 
         <slot />
 
         <div class="after-body">
+          {offered && <SubscribeAndShare title={page.title} url={page.url} />}
           {/* On a tag page, the posts under `page.tag`. */}
           {(page.kind === "home" || page.kind === "tag" || page.kind === "404") && <PostListing kind={page.kind} tag={page.tag} />}
           {on("note", "annotation") && <Connections note={page.note} />}

@@ -33,8 +33,8 @@ export function copiedNotes(index: NoteIndex): Note[] {
   })
 }
 
-// What is no part of a page's text: the furniture under its title (its tags, date, reading time and
-// share panel), what follows its body, and what only a pointer or a script uses. The feed's content
+// What is no part of a page's text: the furniture under its title (its tags, date and reading
+// time), what follows its body, and what only a pointer or a script uses. The feed's content
 // leaves out the same (src/lib/feed-content.ts).
 export const NOT_TEXT = [
   "script",
@@ -44,7 +44,6 @@ export const NOT_TEXT = [
   "template",
   ".tag-list",
   ".date-and-reading-time",
-  ".share",
   ".after-body",
   ".heading-anchor",
   ".new-tab",

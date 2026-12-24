@@ -1,0 +1,68 @@
+---
+// A dialog that lists services, each a link to a page of its own: where a reader subscribes to the
+// site (Subscribe.astro), or shares a page (ShareLinks.astro), with the one ATProto account.
+import { Icon } from "astro-icon/components"
+import { newTab } from "../lib/external-links.ts"
+import { iconName } from "../lib/icons.ts"
+import Dialog from "./Dialog.astro"
+
+interface Props {
+  id: string
+  heading: string
+  /** The line over the list. */
+  description: string
+  services: { label: string; icon: string; url: string }[]
+}
+
+const { id, heading, description, services } = Astro.props
+---
+
+<Dialog id={id} heading={heading}>
+  <p>{description}</p>
+  <ul>
+    {
+      services.map((service) => (
+        <li>
+          <a href={service.url} {...newTab(service.url, Astro.site!)}>
+            <Icon name={iconName(service.icon)} is:inline width="1.15em" height="1.15em" aria-hidden="true" />
+            {service.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Dialog>
+
+<style>
+  /* Two to a row, each as wide as the others. */
+  ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--lightgray);
+    border-radius: 0.5rem;
+    color: var(--darkgray);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  a:hover {
+    border-color: var(--gray);
+    color: var(--tertiary);
+  }
+
+  a :global(svg) {
+    flex: none;
+    fill: currentColor;
+  }
+</style>

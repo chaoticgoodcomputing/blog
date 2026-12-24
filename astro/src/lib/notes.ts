@@ -133,12 +133,12 @@ export const isFragment = (tags: Iterable<string>): boolean => underAny(tags, si
  * of those shows it. The commit hook asks for one (content/utils/guard-descriptions.ts); a note that
  * comes without is published, and announced nowhere.
  */
-export const isAnnounced = (note: Note): boolean => isPost(note) && note.writtenDescription !== undefined
+export const isAnnounced = (note: NoteFacts): boolean => isPost(note) && note.writtenDescription !== undefined
 
 /** Whether a note would be announced but for having no description of its own. */
 export const lacksDescription = (note: Note): boolean => isPost(note) && note.writtenDescription === undefined
 
-const isPost = (note: Note): boolean => note.isArticle && !note.isPrivate && !isFragment(note.tags)
+const isPost = (note: NoteFacts): boolean => note.isArticle && !note.isPrivate && !isFragment(note.tags)
 
 export interface NoteIndex {
   /** The published notes, in the vault's order, which is by path. */

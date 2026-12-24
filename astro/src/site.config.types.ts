@@ -127,6 +127,44 @@ export interface FooterConfig {
 }
 
 /**
+ * The section under each announced note and over a tag page's posts (SubscribeAndShare.astro): the
+ * ways to hear of a new note, in order, beside the ways to share the page (src/lib/share.ts).
+ */
+export interface SubscribeConfig {
+  title: string
+  /**
+   * The text under the title: paragraphs, with a blank line between them, of plain text and links.
+   * `[any words](subscribe)` opens the ways to subscribe, and `[any words](share)` the ways to share.
+   * It must have one of each.
+   */
+  message: string
+  /** What heads each dialog. */
+  headings: { subscribe: string; share: string }
+  ways: SubscribeWay[]
+}
+
+/** A way to hear of a new note: a link, or a button that opens a dialog. */
+export type SubscribeWay = { label: string; icon: string } & (
+  | {
+      url: string
+      /** What a reader is told once the link's address is copied, which clicking it then does in place of following it. */
+      copied?: string
+    }
+  | {
+      /** The username of a newsletter on Buttondown, which the dialog's form signs a reader up to. */
+      buttondown: string
+      /** The line over the form. */
+      description: string
+    }
+  | {
+      /** Services that each have a page to subscribe on, which the dialog lists. */
+      services: { label: string; icon: string; url: string }[]
+      /** The line over the list. */
+      description: string
+    }
+)
+
+/**
  * A webring: a ring of sites, each linking to the one before it and the one after. The ring checks
  * that a member's pages link to its `previous` and `next` addresses, which send a reader on round it.
  */
