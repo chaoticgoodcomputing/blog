@@ -1,18 +1,8 @@
 // The part of pdf-viewer that runs PDF.js. The component imports it dynamically, so PDF.js and its
 // worker load only once an island hydrates, never at build time, and in a chunk of their own.
-import {
-  getDocument,
-  GlobalWorkerOptions,
-  TextLayer,
-  VerbosityLevel,
-  type PDFPageProxy,
-} from "pdfjs-dist"
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url"
+import { TextLayer, type PDFPageProxy } from "pdfjs-dist"
+import { openPdf } from "../../../lib/pdfjs.ts"
 import styles from "./pdf-viewer.module.css"
-
-// PDF.js runs its parser in a worker, which needs a script URL. Vite emits the worker as an asset
-// of the site and gives its URL.
-GlobalWorkerOptions.workerSrc ||= workerUrl
 
 export interface Shown {
   /** Stops loading and drawing, and ends the document's worker. */
@@ -28,10 +18,7 @@ export interface Callbacks {
 
 /** Draws every page of the PDF at `src` into `into`, each fitted to its width. */
 export function show(src: string, into: HTMLElement, on: Callbacks): Shown {
-  const task = getDocument({
-    url: new URL(src, document.baseURI).href,
-    verbosity: VerbosityLevel.ERRORS,
-  })
+  const task = openPdf(src)
   let destroyed = false
 
   const draw = async () => {

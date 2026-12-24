@@ -1,26 +1,16 @@
 // The part of the annotation viewer that runs PDF.js (./AnnotationViewer.astro). The viewer imports
 // it once the page has loaded, so PDF.js and its worker are loaded only on an annotation page, in a
-// chunk of their own. Its worker is set up as the PDF viewer widget's is
-// (src/components/widgets/pdf-viewer/document.ts).
+// chunk of their own. PDF.js is set up as the PDF viewer widget's is (src/lib/pdfjs.ts).
 //
 // Every page's box is laid out as soon as the document opens, with each passage's highlights in it,
 // so the document has its whole height at once and any passage can be gone to. A page is drawn,
 // its picture and the text over it that a reader can select, only as it comes near the screen, and
 // let go once it is well away, so a long document fits in a phone's memory for canvases.
-import {
-  getDocument,
-  GlobalWorkerOptions,
-  RenderingCancelledException,
-  TextLayer,
-  VerbosityLevel,
-  type PDFDocumentProxy,
-} from "pdfjs-dist"
+import { RenderingCancelledException, TextLayer, type PDFDocumentProxy } from "pdfjs-dist"
 import type { TextContent } from "pdfjs-dist/types/src/display/api"
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url"
 import { findPassage, highlightBoxes, pageText, type AnnotatedPassage, type TextRun } from "../../lib/highlights.ts"
+import { openPdf } from "../../lib/pdfjs.ts"
 import { type TextFile, textContentOf } from "@chaoticgoodcomputing/pdf-ocr/text"
-
-GlobalWorkerOptions.workerSrc ||= workerUrl
 
 /** Where a found passage starts: its page, from 0, and the top of its first line on it, as a share of the page's height. */
 export interface Place {
@@ -65,7 +55,7 @@ interface Page {
  * plugin recognized the same scans to, so the passages annotated there are found here.
  */
 export function show(src: string, into: HTMLElement, passages: AnnotatedPassage[], on: Callbacks, textSrc?: string): Shown {
-  const task = getDocument({ url: new URL(src, document.baseURI).href, verbosity: VerbosityLevel.ERRORS })
+  const task = openPdf(src)
   let destroyed = false
   let pdf: PDFDocumentProxy | undefined
   const pages: Page[] = []
