@@ -36,7 +36,8 @@ _Avoid_: page (what a published note has), document, file (a note is one kind)
 What a note is about, said outside its text for whoever meets it before reading it: in a search
 result, a share card, a listing. Its `description` property, or when that is missing or empty, its
 first paragraph; a private page's is site configuration's private description instead, never its
-text. Every place that shows a note's description shows this one.
+text. Every place that shows a note's description shows this one. The property is inline Markdown: a
+listing draws its formatting, and what can only hold text shows its words.
 _Avoid_: summary, excerpt, blurb
 
 **Attachment**:

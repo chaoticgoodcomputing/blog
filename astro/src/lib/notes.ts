@@ -12,6 +12,7 @@ import { site } from "../site.config.ts"
 import { modifiedTime, resolveDates, vaultDates } from "./dates.ts"
 import { sourceDate } from "./resume.ts"
 import { tagSlug, tagUrl, underAny, withAncestors } from "./tags.ts"
+import { readDescription } from "./description.ts"
 import { excerptOf } from "./excerpt.ts"
 import { getVault, pagePath, slugFor } from "./vault.ts"
 
@@ -28,16 +29,22 @@ export interface NoteFacts {
   /** Frontmatter's title, else the file's name without its extension. */
   title: string
   /**
-   * Frontmatter's `description`, as written: none where it writes none. Only what quotes the
-   * author's own words reads it; everything else shows `description`.
+   * Frontmatter's `description`, as written, in Markdown: none where it writes none. Only what is
+   * Markdown itself quotes it; everything else shows `description` or `descriptionHtml`.
    */
   writtenDescription: string | undefined
   /**
-   * The note's description, wherever the site shows one: its `description` property, else its
+   * The note's description, wherever the site shows one: its `description` property, as text
+   * without its Markdown (./description.ts), else its
    * excerpt, its first paragraph cut short (./excerpt.ts). A private page's is site
    * configuration's private description, whatever the note writes. None for a note with neither.
    */
   description: string | undefined
+  /**
+   * The description its author wrote with its Markdown's formatting, as HTML, for a listing. None
+   * where `description` is not the author's: it is then text alone.
+   */
+  descriptionHtml: string | undefined
   /** Its own tags, as tag slugs, in the order written. */
   tags: string[]
   /** Its own tags and every ancestor of each, sorted. */
@@ -238,6 +245,7 @@ export function indexNotes(vault: Vault, rules: Unpublished[] = unpublished): No
       title: text(frontmatter.title) ?? file.basename,
       writtenDescription: text(frontmatter.description),
       description: undefined,
+      descriptionHtml: undefined,
       tags,
       tagsWithAncestors: withAncestors(tags),
       ...resolveDates({
@@ -250,9 +258,12 @@ export function indexNotes(vault: Vault, rules: Unpublished[] = unpublished): No
       isPrivate: isPrivate(tags),
       isArticle: site.articleFolders.some((folder) => isUnder(file.path, folder)),
     }
-    facts.description = facts.isPrivate
-      ? site.private.description
-      : (facts.writtenDescription ?? excerptOf(vault.readTextBlocks(file) ?? [], vault.read(file) ?? ""))
+    if (facts.isPrivate) facts.description = site.private.description
+    else if (facts.writtenDescription !== undefined) {
+      const { text, html } = readDescription(facts.writtenDescription)
+      facts.description = text
+      facts.descriptionHtml = html
+    } else facts.description = excerptOf(vault.readTextBlocks(file) ?? [], vault.read(file) ?? "")
 
     const rule = rules.find((each) => each.test(file, cache))
     if (rule) {

@@ -9,10 +9,21 @@
 
 import fs from "node:fs"
 import path from "node:path"
-import { Vault } from "@chaoticgoodcomputing/obsidian-markdown"
+import { Vault, type SyntaxOptions } from "@chaoticgoodcomputing/obsidian-markdown"
 
 /** The vault's root. Astro runs from astro/, so the default is the repo's assembled vault, dist/vault. */
 export const VAULT_ROOT = path.resolve(process.env.VAULT_ROOT ?? "../dist/vault")
+
+/**
+ * How the site reads Obsidian's syntax, where it differs from Obsidian: the vault's cache, the pages
+ * (astro.config.ts) and the descriptions (./description.ts) alike.
+ */
+export const SYNTAX: SyntaxOptions = {
+  // The site reads an inline `#word` as text, not as a tag: its tags are frontmatter's.
+  tags: false,
+  // A wikilink's alias is formatted, `[[note|*this*]]`, as a Markdown link's text is.
+  formatAliases: true,
+}
 
 /** The extensions the site renders as pages. */
 export const NOTE_EXTENSIONS = ["md", "mdx"]
@@ -69,8 +80,7 @@ export const openVault = (root: string = VAULT_ROOT): Promise<Vault> => {
   return Vault.open(root, {
     ignore: (file) => drafted.has(file),
     noteExtensions: NOTE_EXTENSIONS,
-    // The site reads an inline `#word` as text, not as a tag: its tags are frontmatter's.
-    tags: false,
+    ...SYNTAX,
     // Astro's defaults, so the cache reads a heading as the page renders it.
     features: { gfm: true, smartPunctuation: true },
     // Each alias is an address of its note (./aliases.ts), so a link written to one goes there too.

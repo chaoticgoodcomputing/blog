@@ -46,7 +46,7 @@ const posts: Post[] = notes
     return {
       path: note.url,
       title: note.title,
-      description: note.writtenDescription!.trim().replace(/\s*\n\s*/g, " "),
+      description: note.description!,
       publishedAt: note.date ?? note.modified,
       updatedAt: note.modified,
       tags: feedCategories(note.tags),

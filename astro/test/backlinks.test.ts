@@ -53,7 +53,7 @@ test("a note's backlinks are the pages that link to or embed it, once each, newe
   // A page's summary is its description, else its first paragraph: none for one that only embeds.
   expect(backlinks("target", "omit")).toEqual([
     { title: "Old", url: "/old", date: new Date("2025-01-01"), description: "See target.", isPrivate: false },
-    { title: "New", url: "/new", date: new Date("2024-06-01"), description: "The newer one.", isPrivate: false },
+    { title: "New", url: "/new", date: new Date("2024-06-01"), description: "The newer one.", descriptionHtml: "The newer one.", isPrivate: false },
     { title: "Embeds", url: "/embeds", isPrivate: false },
   ])
 })
@@ -61,7 +61,7 @@ test("a note's backlinks are the pages that link to or embed it, once each, newe
 test("marked, a private page, under a private tag or a tag under one, is listed after every public one", () => {
   expect(backlinks("target", "mark")).toEqual([
     { title: "Old", url: "/old", date: new Date("2025-01-01"), description: "See target.", isPrivate: false },
-    { title: "New", url: "/new", date: new Date("2024-06-01"), description: "The newer one.", isPrivate: false },
+    { title: "New", url: "/new", date: new Date("2024-06-01"), description: "The newer one.", descriptionHtml: "The newer one.", isPrivate: false },
     { title: "Embeds", url: "/embeds", isPrivate: false },
     { title: "Secret", url: "/secret", date: new Date("2026-09-01"), description: "This is a private note.", isPrivate: true },
     { title: "Work", url: "/work", description: "This is a private note.", isPrivate: true },
@@ -80,7 +80,7 @@ test("a note's outlinks are the pages it links to or embeds, once each, newest f
   // to them: Embeds, New, then Old.
   expect(outlinks("out", "omit")).toEqual([
     { title: "Old", url: "/old", date: new Date("2025-01-01"), description: "See target.", isPrivate: false },
-    { title: "New", url: "/new", date: new Date("2024-06-01"), description: "The newer one.", isPrivate: false },
+    { title: "New", url: "/new", date: new Date("2024-06-01"), description: "The newer one.", descriptionHtml: "The newer one.", isPrivate: false },
     { title: "Embeds", url: "/embeds", isPrivate: false },
   ])
 })
@@ -88,7 +88,7 @@ test("a note's outlinks are the pages it links to or embeds, once each, newest f
 test("marked, a private page a note links to is listed after every public one", () => {
   expect(outlinks("out", "mark")).toEqual([
     { title: "Old", url: "/old", date: new Date("2025-01-01"), description: "See target.", isPrivate: false },
-    { title: "New", url: "/new", date: new Date("2024-06-01"), description: "The newer one.", isPrivate: false },
+    { title: "New", url: "/new", date: new Date("2024-06-01"), description: "The newer one.", descriptionHtml: "The newer one.", isPrivate: false },
     { title: "Embeds", url: "/embeds", isPrivate: false },
     { title: "Secret", url: "/secret", date: new Date("2026-09-01"), description: "This is a private note.", isPrivate: true },
   ])

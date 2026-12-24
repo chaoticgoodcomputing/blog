@@ -9,9 +9,9 @@ import { callouts } from "./callouts.ts"
 import { comments } from "./comments.ts"
 import { math } from "./math.ts"
 import { type InlineOptions, inline } from "./inline.ts"
-import { wikilinks } from "./wikilinks.ts"
+import { type WikilinkOptions, wikilinks } from "./wikilinks.ts"
 
-export type SyntaxOptions = InlineOptions
+export type SyntaxOptions = InlineOptions & WikilinkOptions
 
 /**
  * The parser features Obsidian's syntax needs. The host turns these on beside its own. The parser
@@ -26,7 +26,7 @@ export const obsidianFeatures = { wikilinks: true, math: { singleDollarTextMath:
  * set on a quote before it becomes a callout, which keeps them.
  */
 export function obsidianSyntax(options: SyntaxOptions = {}): MdastPluginDefinition[] {
-  return [math(), comments(), wikilinks(), inline(options), blocks(), callouts()]
+  return [math(), comments(), wikilinks(options), inline(options), blocks(), callouts()]
 }
 
 export { CALLOUT } from "./callouts.ts"

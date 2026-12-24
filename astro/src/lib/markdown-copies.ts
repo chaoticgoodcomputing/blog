@@ -186,7 +186,7 @@ export function llmsTxt(copied: Note[], site: URL): string {
     lines.push("", `## ${section.title}`, "")
     for (const note of inSection) {
       remaining.delete(note)
-      const summary = note.description?.trim().replace(/\s*\n\s*/g, " ")
+      const summary = (note.writtenDescription ?? note.description)?.trim().replace(/\s*\n\s*/g, " ")
       lines.push(`- [${note.title.replace(/[[\]]/g, "")}](${new URL(markdownCopyUrl(note.url), site).href})${summary ? `: ${summary}` : ""}`)
     }
   }

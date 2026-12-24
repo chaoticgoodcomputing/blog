@@ -7,7 +7,7 @@
 import { defineMdastPlugin } from "satteri"
 import type { Position } from "../types.ts"
 import { type Node, isParent, rewriteChildren, text } from "./node.ts"
-import { WIKILINK } from "./wikilinks.ts"
+import { WIKILINK, type WikilinkOptions } from "./wikilinks.ts"
 
 export const HIGHLIGHT = "highlight"
 export const TAG = "tag"
@@ -95,7 +95,7 @@ function build(items: Item[]): Node[] {
   return nodes
 }
 
-export function inline(options: InlineOptions = {}) {
+export function inline(options: InlineOptions & WikilinkOptions = {}) {
   const tags = options.tags ?? true
   const pattern = new RegExp(tags ? `${MARKER}|${TAG_PATTERN}` : MARKER, "gu")
 
@@ -110,7 +110,7 @@ export function inline(options: InlineOptions = {}) {
         ctx,
         (parent, children) => {
           // A link's text is no place for a tag.
-          const allowTags = parent.type !== "link"
+          const allowTags = parent.type !== "link" && parent.type !== WIKILINK
           const items = children.flatMap((child): Item[] => {
             if (child.type !== "text") return [{ kind: "node", node: child }]
             // Text an earlier plugin rewrote has no position of its own: its parent's stands in.
@@ -124,8 +124,8 @@ export function inline(options: InlineOptions = {}) {
           // Unpaired markers alone change nothing.
           return built.some((node) => node.type === HIGHLIGHT || node.type === TAG) ? built : undefined
         },
-        // A wikilink's text is its display text, already final.
-        (node) => node.type === WIKILINK || !isParent(node),
+        // A wikilink's text is its display text, already final, unless its alias is read as Markdown.
+        (node) => (node.type === WIKILINK && !options.formatAliases) || !isParent(node),
       )
     },
   })

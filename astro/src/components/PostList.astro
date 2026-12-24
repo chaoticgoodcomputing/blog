@@ -21,6 +21,8 @@ export interface ListedPage {
   /** Who wrote it and where, under its title: another site's page's `<author> at <site>`. */
   byline?: string | undefined
   description?: string | undefined
+  /** The description with its formatting, as HTML, shown in its place where there is one. */
+  descriptionHtml?: string | undefined
   tags?: string[] | undefined
   /** For an annotation page, the kind of file it annotates: `pdf`. */
   fileType?: string | undefined
@@ -63,7 +65,12 @@ const lock = "mdi:lock"
             {(page.date || page.description) && (
               <p class="meta">
                 {page.date && <FormattedDate date={page.date} />}
-                {page.description && <span class="description">{`${page.date ? " — " : ""}${page.description}`}</span>}
+                {page.description && (
+                  <span class="description">
+                    {page.date && " — "}
+                    {page.descriptionHtml ? <Fragment set:html={page.descriptionHtml} /> : page.description}
+                  </span>
+                )}
               </p>
             )}
             {page.tags && page.tags.length > 0 && (

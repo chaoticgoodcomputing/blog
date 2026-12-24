@@ -70,7 +70,7 @@ export function feedItems(
         link: note.url,
         pubDate: note.date,
         // Its author's own: a note without one is not announced (./notes.ts).
-        description: note.writtenDescription,
+        description: note.description,
         categories: feedCategories(note.tags),
         ...(html !== undefined && { content: html }),
         // @astrojs/rss writes an item's link as its identifier, which is right wherever the two

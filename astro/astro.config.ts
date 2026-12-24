@@ -7,7 +7,7 @@ import { defineConfig } from "astro/config"
 import { islands } from "./src/lib/islands.ts"
 import { getNoteIndex, urlOf, urlOfPath } from "./src/lib/notes.ts"
 import { tagUrl } from "./src/lib/tags.ts"
-import { getVault } from "./src/lib/vault.ts"
+import { getVault, SYNTAX } from "./src/lib/vault.ts"
 
 // A feature that is part of this configuration is imported here, apart from the others, and used
 // below. A comment that names a ticket is a label, not a reserved line; a change to this file is
@@ -224,7 +224,7 @@ export default defineConfig({
         // A table's cell that opens with `>` is a quote, which Obsidian's syntax then makes a
         // callout when it is one (src/lib/table-cell-quotes.ts).
         tableCellQuotes(),
-        ...obsidianSyntax({ tags: false }),
+        ...obsidianSyntax(SYNTAX),
         ...beforeLinks,
 
         // The vault is asked for on every render, so a note is resolved against the vault as the

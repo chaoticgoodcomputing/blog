@@ -16,6 +16,8 @@ export interface Backlink {
   date?: Date | undefined
   /** Its summary (its description, else its first paragraph), which the panel shows under its title. */
   description?: string | undefined
+  /** Its description with its formatting, as HTML, where its author wrote one. */
+  descriptionHtml?: string | undefined
   /** Whether it is a private page, which the panel marks. */
   isPrivate: boolean
   /** For an annotation page, the kind of file it annotates, which the panel marks: `pdf`. */
@@ -66,6 +68,7 @@ const linkTo = (note: NoteFacts, url: string): Backlink => ({
   url,
   date: note.date,
   description: note.description,
+  descriptionHtml: note.descriptionHtml,
   isPrivate: note.isPrivate,
   fileType: annotatedFileType(note),
   tags: note.tags,

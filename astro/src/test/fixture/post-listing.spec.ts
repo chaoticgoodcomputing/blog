@@ -42,7 +42,9 @@ test("each post shows its title as a link to it, its date, its description and i
   await expect(three.getByRole("link", { name: "Ledger Three" })).toHaveAttribute("href", "/post-listing/ledger-three")
   await expect(three.locator("time")).toHaveText("Mar 01, 2024")
   await expect(three.locator("time")).toHaveAttribute("datetime", "2024-03-01T00:00:00.000Z")
-  await expect(three).toContainText("Two tags, one of them the site's.")
+  // Its description's Markdown is drawn.
+  await expect(three.locator(".description")).toHaveText("— Two tags, one of them the site's.")
+  await expect(three.locator(".description em")).toHaveText("tags")
   const badges = three.locator(".tag-badge")
   await expect(badges).toHaveText(["#ledger", "#ai"])
   await expect(badges.first()).toHaveAttribute("href", "/tags/ledger")

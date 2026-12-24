@@ -115,19 +115,20 @@ test("the copied notes are the discoverable notes' pages, and no tag's page", ()
 
 test("llms.txt names the site, says what it is, and lists each copy by section, with its summary", () => {
   const notes = [
-    fake({ url: "/content/articles/old", title: "Old", description: "An old one.", date: new Date("2020-01-01T00:00:00Z") }),
-    fake({ url: "/content/articles/new", title: "New", description: "A new one.", date: new Date("2026-01-01T00:00:00Z") }),
-    fake({ url: "/content/notes/small-models", title: "Small Models", description: undefined }),
-    fake({ url: "/contact", title: "Contact", description: "How to reach me." }),
+    fake({ url: "/content/articles/old", title: "Old", writtenDescription: "An *old* one.", description: "An old one.", date: new Date("2020-01-01T00:00:00Z") }),
+    fake({ url: "/content/articles/new", title: "New", writtenDescription: undefined, description: "A new one.", date: new Date("2026-01-01T00:00:00Z") }),
+    fake({ url: "/content/notes/small-models", title: "Small Models", writtenDescription: undefined, description: undefined }),
+    fake({ url: "/contact", title: "Contact", writtenDescription: "How to reach me.", description: "How to reach me." }),
   ]
   const text = llmsTxt(notes, SITE)
   expect(text).toMatch(/^# Chaotic Good Computing\n\n> Articles for the data and engineering consulting practice/)
+  // Its summary keeps the Markdown its author wrote, since llms.txt is Markdown.
   expect(text).toContain(
     [
       "## Articles",
       "",
       "- [New](https://example.com/content/articles/new.md): A new one.",
-      "- [Old](https://example.com/content/articles/old.md): An old one.",
+      "- [Old](https://example.com/content/articles/old.md): An *old* one.",
     ].join("\n"),
   )
   expect(text).toContain("## Notes\n\n- [Small Models](https://example.com/content/notes/small-models.md)\n")

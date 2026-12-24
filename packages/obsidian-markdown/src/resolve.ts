@@ -366,9 +366,9 @@ export type ObsidianOptions = ResolveOptions & SyntaxOptions
  * `beforeResolve`, then the resolver.
  */
 export function obsidian(options: ObsidianOptions): MdastPluginDefinition[] {
-  const { tags, ...resolve } = options
+  const { tags, formatAliases, ...resolve } = options
   return [
-    ...obsidianSyntax(tags === undefined ? {} : { tags }),
+    ...obsidianSyntax({ ...(tags === undefined ? {} : { tags }), ...(formatAliases === undefined ? {} : { formatAliases }) }),
     ...(resolve.beforeResolve ?? []),
     obsidianResolve(resolve),
   ]
