@@ -9,11 +9,14 @@ const atproto = subscribe.ways.find((way) => "services" in way)!
 /** Follows the message's link to a dialog. */
 const open = (page: Page, which: "subscribe" | "share") => page.locator(`[data-opens=offer-${which}]`).click()
 
-test("an announced note and a tag's page offer every way to subscribe, in order", async ({ page }) => {
-  for (const address of ["/content/notes/alpha", "/tags/garden"]) {
+test("an announced note and a tag's page offer every way to subscribe, in order, each in its own words", async ({ page }) => {
+  for (const [address, { title, message }] of [
+    ["/content/notes/alpha", subscribe],
+    ["/tags/garden", subscribe.tagPage],
+  ] as const) {
     await page.goto(address)
-    const box = page.getByRole("region", { name: subscribe.title })
-const words = subscribe.message.replaceAll(/\[([^\]]+)\]\(\w+\)/g, "$1")
+    const box = page.getByRole("region", { name: title, exact: true })
+    const words = message.replaceAll(/\[([^\]]+)\]\(\w+\)/g, "$1")
     await expect(box.locator(".message p")).toHaveText(words.split(/\n\s*\n/))
     await open(page, "subscribe")
     await expect(box.getByRole("dialog", { name: subscribe.headings.subscribe, exact: true }).locator("li > .option")).toHaveText(subscribe.ways.map((way) => way.label))
@@ -51,7 +54,7 @@ test("a note with a record is shared on ATProto from a dialog too, and a page wi
 
 test("a tag's page has the section over its posts, and a private tag's has none", async ({ page }) => {
   await page.goto("/tags/garden")
-  await expect(page.locator(".after-body > *").first()).toContainText(subscribe.title)
+  await expect(page.locator(".after-body > *").first()).toContainText(subscribe.tagPage.title)
   const [box, posts] = [await page.locator(".subscribe-and-share").boundingBox(), await page.locator(".post-listing").boundingBox()]
   expect(box!.y + box!.height).toBeLessThanOrEqual(posts!.y)
   await page.goto("/tags/private")

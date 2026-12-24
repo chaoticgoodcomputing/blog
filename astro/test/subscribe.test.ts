@@ -14,8 +14,10 @@ test("each ATProto service's link is to the site's own account or publication", 
   expect(urlOf("Redthat")).toBe(`https://redth.at/publication/${did}/${key}`)
 })
 
-test("the message has a link that opens each dialog", () => {
-  for (const opens of ["subscribe", "share"]) expect(subscribe.message).toMatch(new RegExp(`\\[[^\\]]+\\]\\(${opens}\\)`))
+test("each message has a link that opens each dialog", () => {
+  for (const { message } of [subscribe, subscribe.tagPage]) {
+    for (const opens of ["subscribe", "share"]) expect(message).toMatch(new RegExp(`\\[[^\\]]+\\]\\(${opens}\\)`))
+  }
 })
 
 test("each way, and each service, has an icon the site can draw", () => {

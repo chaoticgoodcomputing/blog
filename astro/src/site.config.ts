@@ -156,6 +156,11 @@ export const subscribe: SubscribeConfig = {
   message: `Congratulations: you made it to the end! My writing can be weird and long, so it means a ton that you made it this far. If you found this post interesting, consider [subscribing](subscribe) for updates about new posts or [sharing](share) it with the people in your life cursed enough to find this type of stuff interesting!
   
   \t-- Spencer`,
+  // A tag's page has it over the posts, where a reader has yet to read one.
+  tagPage: {
+    title: "Subscribe & Share",
+    message: "[Subscribe](subscribe) for updates about new posts, or [share](share) this page with someone who might like it.",
+  },
   headings: { subscribe: "Subscribe", share: "Share" },
   ways: [
     { label: "Email", icon: "mdi:email", buttondown: "chaoticgoodcomputing", description: "The newsletter, by email:" },

@@ -104,7 +104,7 @@ const offered =
         <slot />
 
         <div class="after-body">
-          {offered && <SubscribeAndShare title={page.title} url={page.url} />}
+          {offered && <SubscribeAndShare title={page.title} url={page.url} onTag={on("tag")} />}
           {/* On a tag page, the posts under `page.tag`. */}
           {(page.kind === "home" || page.kind === "tag" || page.kind === "404") && <PostListing kind={page.kind} tag={page.tag} />}
           {on("note", "annotation") && <Connections note={page.note} />}

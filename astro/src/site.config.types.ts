@@ -138,6 +138,8 @@ export interface SubscribeConfig {
    * It must have one of each.
    */
   message: string
+  /** The title and the text on a tag's page, where the section is over the posts. */
+  tagPage: { title: string; message: string }
   /** What heads each dialog. */
   headings: { subscribe: string; share: string }
   ways: SubscribeWay[]
