@@ -42,8 +42,9 @@ const withQuery = (base: string, query: Record<string, string>) => `${base}?${ne
 /**
  * The ways to share a page, in the order they are drawn. Those with an ATProto account are in one
  * dialog, as the ways to subscribe with one are, named for the one most readers know. Redthat shares
- * a page by its record alone, so a page with none, such as a tag's, has only Bluesky, which is then a
- * link and no dialog. Leaflet and Pckt have no address that opens a composer.
+ * a page by its record alone, so a page with none, such as a note no deploy has announced yet, has
+ * only Bluesky, which is then a link and no dialog. Leaflet and Pckt have no address that opens a
+ * composer.
  */
 export function shareMethods({ title, address, record }: SharedPage): ShareMethod[] {
   // The composer takes the post's text alone, and makes a card of the address in it. It names the

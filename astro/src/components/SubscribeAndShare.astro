@@ -13,12 +13,9 @@ interface Props {
   title: string
   /** The page's address from the site's root. */
   url: string
-  /** Whether the page is a tag's, which has words of its own. */
-  onTag: boolean
 }
 
-const { title, url, onTag } = Astro.props
-const { title: heading, message } = onTag ? subscribe.tagPage : subscribe
+const { title: heading, message } = subscribe
 // Its paragraphs, each split at its links, `[words](subscribe)`: plain text, a link's words, what it
 // opens, and so on.
 const paragraphs = message.split(/\n\s*\n/).map((text) => text.trim().split(/\[([^\]]+)\]\((subscribe|share)\)/))
@@ -40,7 +37,7 @@ const paragraphs = message.split(/\n\s*\n/).map((text) => text.trim().split(/\[(
     }
   </div>
   <Subscribe />
-  <ShareLinks title={title} url={url} />
+  <ShareLinks {...Astro.props} />
 </section>
 
 <style>

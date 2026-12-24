@@ -127,8 +127,8 @@ export interface FooterConfig {
 }
 
 /**
- * The section under each announced note and over a tag page's posts (SubscribeAndShare.astro): the
- * ways to hear of a new note, in order, beside the ways to share the page (src/lib/share.ts).
+ * The section under each announced note (SubscribeAndShare.astro): the ways to hear of a new note, in
+ * order, beside the ways to share the page (src/lib/share.ts).
  */
 export interface SubscribeConfig {
   title: string
@@ -138,8 +138,6 @@ export interface SubscribeConfig {
    * It must have one of each.
    */
   message: string
-  /** The title and the text on a tag's page, where the section is over the posts. */
-  tagPage: { title: string; message: string }
   /** What heads each dialog. */
   headings: { subscribe: string; share: string }
   ways: SubscribeWay[]

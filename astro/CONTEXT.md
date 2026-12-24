@@ -130,7 +130,7 @@ one (`content/utils/guard-descriptions.ts`), and the build warns of one that cam
 _Avoid_: published note (that is any with a page)
 
 **Subscribe & Share**:
-The section under each announced note and over a tag page's posts: a line of text, in which one link
+The section under each announced note: a line of text, in which one link
 opens a dialog of the ways to hear of a new note, and another a dialog of the ways to share the page.
 A way is a link, or a button: the newsletter's opens a form, which sends the reader's address straight
 to Buttondown, and the ATProto one a list of services, each in place of the first dialog; the feed's copies

@@ -17,7 +17,7 @@
 // reads from `page`, and which kinds of page it is on is said where it is placed.
 import { Icon } from "astro-icon/components"
 import { isAnnounced } from "../lib/notes.ts"
-import { isDiscoverable, type PageKind, type PageProps } from "../lib/page.ts"
+import type { PageKind, PageProps } from "../lib/page.ts"
 import { site } from "../site.config.ts"
 import Base from "./Base.astro"
 
@@ -46,10 +46,8 @@ const on = (...kinds: PageKind[]) => kinds.includes(page.kind)
 // A note's page is an h-entry, for the IndieWeb's readers and Bridgy (EntryMeta.astro). A private
 // page's stub is none.
 const entry = on("note", "annotation") && page.note !== undefined && !page.note.isPrivate
-// Where the ways to subscribe and share are: under an announced note, and over a public tag's posts.
-const offered =
-  (on("note", "annotation") && page.note !== undefined && isAnnounced(page.note)) ||
-  (on("tag") && page.tag !== undefined && isDiscoverable(page))
+// The ways to subscribe and share are under an announced note alone.
+const offered = on("note", "annotation") && page.note !== undefined && isAnnounced(page.note)
 ---
 
 <Base {...page}>
@@ -104,7 +102,7 @@ const offered =
         <slot />
 
         <div class="after-body">
-          {offered && <SubscribeAndShare title={page.title} url={page.url} onTag={on("tag")} />}
+          {offered && <SubscribeAndShare title={page.title} url={page.url} />}
           {/* On a tag page, the posts under `page.tag`. */}
           {(page.kind === "home" || page.kind === "tag" || page.kind === "404") && <PostListing kind={page.kind} tag={page.tag} />}
           {on("note", "annotation") && <Connections note={page.note} />}
