@@ -161,12 +161,13 @@ export const subscribe: SubscribeConfig = {
     { label: "Email", icon: "mdi:email", buttondown: "chaoticgoodcomputing", description: "The newsletter, by email:" },
     // A feed is for a reader's own app, and a browser shows it as code.
     { label: "RSS", icon: "mdi:rss", url: "/index.xml", copied: "RSS feed address copied!" },
-    // One account works on them all. Bluesky's is the site's own account, and the others' are of its
-    // publication record (`standardSite` below), or on Pckt, of the account that has it.
+    // One ATProto account works on them all, which most readers know as a Bluesky one. Bluesky's link
+    // is to the site's own account, and the others' to its publication record (`standardSite` below),
+    // or on Pckt, to the account that has it.
     {
-      label: "Atmosphere",
-      icon: "mdi:at",
-      description: "Follow with your Bluesky or other Atmosphere account, on:",
+      label: "Bluesky",
+      icon: "custom:bluesky",
+      description: "Follow with your ATProto account, on:",
       services: [
         { label: "Bluesky", icon: "custom:bluesky", url: "https://bsky.app/profile/chaoticgood.computer" },
         {
@@ -174,7 +175,8 @@ export const subscribe: SubscribeConfig = {
           icon: "mdi:leaf",
           url: "https://leaflet.pub/lish/did:plc:s32mh6y2zypju45mbyvid4wp/3n5dzryznwc22/subscribe",
         },
-        { label: "Pckt", icon: "mdi:notebook", url: "https://pckt.blog/@did:plc:s32mh6y2zypju45mbyvid4wp" },
+        // Not offered for now: Pckt has the publication, but lists none of its posts.
+        // { label: "Pckt", icon: "mdi:notebook", url: "https://pckt.blog/@did:plc:s32mh6y2zypju45mbyvid4wp" },
         {
           label: "Redthat",
           icon: "mdi:forum",

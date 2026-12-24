@@ -122,9 +122,9 @@ test("the services' share links go to their share intents for the page's own add
   for (const [name, origin] of [
     ["Bluesky", "https://bsky.app"],
     ["Hacker News", "https://news.ycombinator.com"],
-    // Not offered for now (src/lib/share.ts).
-    // ["LinkedIn", "https://www.linkedin.com"],
-    // ["X", "https://x.com"],
+    ["Reddit", "https://www.reddit.com"],
+    ["LinkedIn", "https://www.linkedin.com"],
+    ["X", "https://x.com"],
   ] as const) {
     const link = shares.getByRole("link", { name, exact: true })
     await expect(link).toHaveAttribute("target", "_blank")

@@ -9,7 +9,8 @@ test("each ATProto service's link is to the site's own account or publication", 
   const [did, , key] = standardSite.publication.replace("at://", "").split("/")
   expect(urlOf("Bluesky")).toBe(`https://bsky.app/profile/${bluesky.handle}`)
   expect(urlOf("Leaflet")).toBe(`https://leaflet.pub/lish/${did}/${key}/subscribe`)
-  expect(urlOf("Pckt")).toBe(`https://pckt.blog/@${did}`)
+  // Not offered for now (src/site.config.ts).
+  // expect(urlOf("Pckt")).toBe(`https://pckt.blog/@${did}`)
   expect(urlOf("Redthat")).toBe(`https://redth.at/publication/${did}/${key}`)
 })
 

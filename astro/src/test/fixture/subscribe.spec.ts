@@ -37,8 +37,8 @@ test("a note with a record is shared on ATProto from a dialog too, and a page wi
   const share = page.getByRole("dialog", { name: subscribe.headings.share, exact: true })
   await page.goto("/content/seo/small-models")
   await open(page, "share")
-  await share.getByRole("button", { name: "Atmosphere" }).click()
-  const links = page.getByRole("dialog", { name: "Atmosphere" }).getByRole("link")
+  await share.getByRole("button", { name: "Bluesky" }).click()
+  const links = page.getByRole("dialog", { name: "Bluesky" }).getByRole("link")
   await expect(links).toHaveText(["Bluesky", "Redthat"])
   await expect(links.last()).toHaveAttribute("href", /^https:\/\/redth\.at\/submit\?article=at%3A%2F%2F.*3fixturemodels$/)
   await page.keyboard.press("Escape")
@@ -46,7 +46,7 @@ test("a note with a record is shared on ATProto from a dialog too, and a page wi
   await page.goto("/tags/garden")
   await open(page, "share")
   await expect(share.getByRole("link", { name: "Bluesky" })).toHaveAttribute("href", /^https:\/\/bsky\.app\/intent\/compose/)
-  await expect(share.getByRole("button", { name: "Atmosphere" })).toHaveCount(0)
+  await expect(share.getByRole("button", { name: "Bluesky" })).toHaveCount(0)
 })
 
 test("a tag's page has the section over its posts, and a private tag's has none", async ({ page }) => {

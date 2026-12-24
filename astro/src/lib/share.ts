@@ -41,9 +41,9 @@ const withQuery = (base: string, query: Record<string, string>) => `${base}?${ne
 
 /**
  * The ways to share a page, in the order they are drawn. Those with an ATProto account are in one
- * dialog, as the ways to subscribe with one are. Redthat shares a page by its record alone, so a page
- * with none, such as a tag's, has only Bluesky, which is then a link and no dialog. Leaflet and Pckt
- * have no address that opens a composer.
+ * dialog, as the ways to subscribe with one are, named for the one most readers know. Redthat shares
+ * a page by its record alone, so a page with none, such as a tag's, has only Bluesky, which is then a
+ * link and no dialog. Leaflet and Pckt have no address that opens a composer.
  */
 export function shareMethods({ title, address, record }: SharedPage): ShareMethod[] {
   // The composer takes the post's text alone, and makes a card of the address in it. It names the
@@ -57,10 +57,10 @@ export function shareMethods({ title, address, record }: SharedPage): ShareMetho
     record === undefined
       ? { name: "Bluesky", icon: compose.icon, href: compose.url }
       : {
-          name: "Atmosphere",
-          icon: "mdi:at",
+          name: "Bluesky",
+          icon: compose.icon,
           action: "services",
-          description: "Share with your Bluesky or other Atmosphere account, on:",
+          description: "Share with your Bluesky account, on:",
           services: [
             { label: "Bluesky", ...compose },
             { label: "Redthat", icon: "mdi:forum", url: withQuery("https://redth.at/submit", { article: record }) },
@@ -73,23 +73,22 @@ export function shareMethods({ title, address, record }: SharedPage): ShareMetho
       // goes to that submission's thread instead, as an upvote of it.
       href: hackerNewsSubmitUrl({ title, address }),
     },
-    // Not offered for now.
-    // {
-    //   name: "Reddit",
-    //   icon: "mdi:reddit",
-    //   // Its submit form, where the reader picks the subreddit.
-    //   href: withQuery("https://www.reddit.com/submit", { url: address, title }),
-    // },
-    // {
-    //   name: "LinkedIn",
-    //   icon: "mdi:linkedin",
-    //   // LinkedIn takes the address alone, and reads the title and share card from the page itself.
-    //   href: withQuery("https://www.linkedin.com/sharing/share-offsite/", { url: address }),
-    // },
-    // {
-    //   name: "X",
-    //   icon: "custom:x",
-    //   href: withQuery("https://x.com/intent/post", { text: title, url: address }),
-    // },
+    {
+      name: "Reddit",
+      icon: "mdi:reddit",
+      // Its submit form, where the reader picks the subreddit.
+      href: withQuery("https://www.reddit.com/submit", { url: address, title }),
+    },
+    {
+      name: "LinkedIn",
+      icon: "mdi:linkedin",
+      // LinkedIn takes the address alone, and reads the title and share card from the page itself.
+      href: withQuery("https://www.linkedin.com/sharing/share-offsite/", { url: address }),
+    },
+    {
+      name: "X",
+      icon: "custom:x",
+      href: withQuery("https://x.com/intent/post", { text: title, url: address }),
+    },
   ]
 }
