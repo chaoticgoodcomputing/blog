@@ -1,6 +1,7 @@
 {
   "name": "@chaoticgoodcomputing/blog",
   "description": "Blog site for Chaotic Good Computing",
+  "license": "MIT",
   "private": true,
   "version": "4.5.2",
   "type": "module",

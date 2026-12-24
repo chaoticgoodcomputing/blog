@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Obsidian Markdown for Sätteri: the syntax as mdast plugins, and a vault's metadata cache (links, embeds, tags, headings, blocks, backlinks) modelled on Obsidian's own. No Astro in it.",
+  "license": "MIT",
   "//exports": "Source only: no build and no dist. Astro's Vite compiles it, and Node strips its types for the tests.",
   "exports": {
     ".": "./src/index.ts"
