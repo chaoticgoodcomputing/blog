@@ -345,6 +345,9 @@ const retrieved = new Date()
       if (this.dataset.state !== "opened") return
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
       const bar = this.querySelector<HTMLElement>(".bar")!
+      // Before the bar is measured: it is hidden, and has no width, until the layout is the drawer's.
+      this.#layout = "drawer"
+      this.dataset.layout = "drawer"
       // The bar is as wide as a note's text, `--noteWidth`, or the viewer where that is narrower.
       const next = fit({ available: this.clientWidth, text: bar.offsetWidth, card: toPx(this.dataset.cardWidth!, rem) }, this.#zoom)
       // The drawer turned from a tablet's into a phone's, or back, is taken at once: nothing slides
@@ -355,8 +358,6 @@ const retrieved = new Date()
         requestAnimationFrame(() => requestAnimationFrame(() => this.removeAttribute("data-switching")))
       }
       this.#fit = next
-      this.#layout = "drawer"
-      this.dataset.layout = "drawer"
       this.dataset.drawer = next.mobile ? "mobile" : "tablet"
       this.style.setProperty("--document-width", `${next.documentWidth}px`)
       // How much of the bar a desktop's drawer, open over the right of the window, would cover.
