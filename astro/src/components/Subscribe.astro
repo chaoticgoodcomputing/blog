@@ -9,7 +9,6 @@
 // `copied` copies its address and says so; it is a link still, to open in a new tab, or to follow
 // where it can't be copied.
 import { Icon } from "astro-icon/components"
-import { newTab } from "../lib/external-links.ts"
 import { iconName } from "../lib/icons.ts"
 import { subscribe } from "../site.config.ts"
 import Dialog from "./Dialog.astro"
@@ -26,7 +25,7 @@ const icon = { "is:inline": true, width: "1.15em", height: "1.15em", "aria-hidde
         ways.map((way, index) => (
           <li>
             {"url" in way ? (
-              <a class="option" href={way.url} data-copied={way.copied} {...newTab(way.url, Astro.site!)}>
+              <a class="option" href={way.url} data-copied={way.copied} target="_blank" rel="noopener">
                 <Icon name={iconName(way.icon)} {...icon} />
                 {way.label}
               </a>
@@ -88,7 +87,7 @@ const icon = { "is:inline": true, width: "1.15em", height: "1.15em", "aria-hidde
             .then(() => navigator.clipboard.writeText(link.href))
             .then(
               () => (status.textContent = link.dataset.copied!),
-              () => location.assign(link.href),
+              () => window.open(link.href, "_blank", "noopener"),
             )
         })
       }

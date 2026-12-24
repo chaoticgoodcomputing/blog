@@ -138,7 +138,16 @@ test("the RSS link copies the feed's address and says so, and is followed where 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL("/index.xml", page.url()).href)
 
   await page.evaluate(() => (navigator.clipboard.writeText = () => Promise.reject(new Error("Not allowed"))))
-  const followed = page.waitForRequest("**/index.xml")
-  await box.getByRole("link", { name: "RSS" }).click()
-  await followed
+  const [feedTab] = await Promise.all([context.waitForEvent("page"), box.getByRole("link", { name: "RSS" }).click()])
+  await expect.poll(() => new URL(feedTab.url()).pathname).toBe("/index.xml")
+  await expect(page).toHaveURL(/\/content\/notes\/alpha$/)
+})
+
+test("every link and form in the section opens a new tab", async ({ page }) => {
+  for (const address of ["/content/notes/alpha", "/content/seo/small-models"]) {
+    await page.goto(address)
+    const opens = page.locator(".subscribe-and-share").locator("a, form")
+    expect(await opens.count()).toBeGreaterThan(0)
+    for (const each of await opens.all()) await expect(each).toHaveAttribute("target", "_blank")
+  }
 })

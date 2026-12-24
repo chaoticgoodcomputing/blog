@@ -2,7 +2,6 @@
 // A dialog that lists services, each a link to a page of its own: where a reader subscribes to the
 // site (Subscribe.astro), or shares a page (ShareLinks.astro), with the one ATProto account.
 import { Icon } from "astro-icon/components"
-import { newTab } from "../lib/external-links.ts"
 import { iconName } from "../lib/icons.ts"
 import Dialog from "./Dialog.astro"
 
@@ -23,7 +22,7 @@ const { id, heading, description, services } = Astro.props
     {
       services.map((service) => (
         <li>
-          <a href={service.url} {...newTab(service.url, Astro.site!)}>
+          <a href={service.url} target="_blank" rel="noopener">
             <Icon name={iconName(service.icon)} is:inline width="1.15em" height="1.15em" aria-hidden="true" />
             {service.label}
           </a>
