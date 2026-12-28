@@ -5,7 +5,7 @@ import { afterAll, beforeAll, expect, test } from "vitest"
 import { linksOf, pageFields, shareCardOfPage, themeOf, type PageSource } from "../src/lib/document-records.ts"
 import { indexNotes, type Note } from "../src/lib/notes.ts"
 import { openVault } from "../src/lib/vault.ts"
-import { standardSite } from "../src/site.config.ts"
+import { site as siteConfig, standardSite } from "../src/site.config.ts"
 
 const SITE = new URL("https://site.example")
 const RECORD = "at://did:plc:abcdefghijklmnopqrstuvwx/site.standard.document/3aaaaaaaaaaaa"
@@ -34,14 +34,24 @@ const page = (body: string) => `<html><head><meta property="og:image" content="h
   <body><main><header><a href="https://shell.example/">x</a></header><article class="prose">${body}</article></main></body></html>`
 const textOf = (body: string) => {
   const { content, textContent } = pageFields(post, page(body), source)
-  return { markdown: (content as unknown as { text: { markdown: string } }).text.markdown, plain: textContent }
+  const { markdown } = (content as unknown as { text: { markdown: string } }).text
+  expect(markdown.startsWith(NOTICE())).toBe(true)
+  return { markdown: markdown.slice(NOTICE().length), plain: textContent }
 }
+/** What each record's Markdown starts with. */
+const NOTICE = () => `*This post is best viewed on its original page, at [${siteConfig.title}](${new URL(post.url, SITE).href}).*\n\n---\n\n`
 
 test("a record's text is the page's, as Markdown and as plain text", () => {
   expect(textOf(`<h2>One<a class="heading-anchor" href="#one">#</a></h2><p>Some <em>words</em> and <a href="${hrefOf("other post.md")}">a link</a>.</p><ul><li>a</li><li>b</li></ul>`)).toEqual({
     markdown: `## One\n\nSome *words* and [a link](${new URL(hrefOf("other post.md"), SITE)}).\n\n-   a\n-   b`,
     plain: "One\n\nSome words and a link.\n\na\n\nb",
   })
+})
+
+test("a record's Markdown starts with a link to the page, and its plain text does not", () => {
+  const { content, textContent } = pageFields(post, page("<p>Body.</p>"), source)
+  expect((content as unknown as { text: { markdown: string } }).text.markdown).toBe(`${NOTICE()}Body.`)
+  expect(textContent).toBe("Body.")
 })
 
 test("what needs the page to work is a link to it", () => {

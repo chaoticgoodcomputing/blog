@@ -12,7 +12,7 @@ import type { Note, NoteIndex } from "./notes.ts"
 import { restoreFootnotes } from "./sidenotes.ts"
 import { sitePageAt } from "./site-pages.ts"
 import { tagColor } from "./tag-dictionary.ts"
-import { standardSite } from "../site.config.ts"
+import { site as siteConfig, standardSite } from "../site.config.ts"
 
 /** The lexicon of the site's `links`: `refs`, each a `rel` and a `uri`, as Skyreader's records have them. */
 export const LINKS = "computer.chaoticgood.links"
@@ -83,9 +83,12 @@ function textOf(note: Note, html: string, site: URL): { markdown: string; plain:
     const src = image.getAttribute("src") ?? ""
     if (src.endsWith(".dark.svg") && drawings.has(src.replace(/\.dark\.svg$/, ".light.svg"))) image.remove()
   }
-  const markdown = toMarkdown(body.innerHTML, site)
+  const markdown = `${notice(address)}\n\n---\n\n${toMarkdown(body.innerHTML, site)}`.trim()
   return { markdown, plain: plainOf(body) }
 }
+
+/** What a record's Markdown starts with, for who reads it elsewhere. Not its plain text, which is for search and excerpts. */
+const notice = (address: string) => `*This post is best viewed on its original page, at [${siteConfig.title}](${address}).*`
 
 const BLOCK = new Set(["P", "DIV", "SECTION", "ARTICLE", "ASIDE", "BLOCKQUOTE", "UL", "OL", "LI", "PRE", "TABLE", "TR", "H1", "H2", "H3", "H4", "H5", "H6", "HR", "FIGURE", "FIGCAPTION", "DETAILS", "SUMMARY", "DL", "DT", "DD", "TIME"])
 
