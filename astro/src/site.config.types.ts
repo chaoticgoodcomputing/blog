@@ -513,6 +513,21 @@ export interface StandardSiteConfig {
   publication: string
 }
 
+/**
+ * The site's annotations on Margin (https://margin.at), kept as records by the site's ATProto account,
+ * the one its publication's record is of. After each deploy the records are made to match the public
+ * annotation notes (scripts/publish-annotations.ts).
+ */
+export interface MarginConfig {
+  /** What marks a record as the site's: an address of its own. Changing it orphans every record made. */
+  generatorId: string
+  /**
+   * The annotated documents' own titles, by address, which the notes don't hold. Margin names a
+   * document with none by its host.
+   */
+  documentTitles: Record<string, string>
+}
+
 /** A source of a note's discussion: what it links to under the note, and the mentions it gives. */
 export type DiscussionSourceId = "webmentions" | "bluesky" | "hackerNews"
 

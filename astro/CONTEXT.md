@@ -145,6 +145,13 @@ Bluesky draws the note's link card as an article by it. The deploy makes the rec
 before it builds (`scripts/announce.ts`), and the note's page links to its own.
 _Avoid_: ATProto post, cross-post
 
+**Margin record**:
+An annotation's `at.margin.note` on the site's ATProto account, which [Margin](https://margin.at) shows
+beside the annotated document: the comment as plain text, the passage it is on, and a link to its card.
+Made for each annotation, but for a reply, of a note that says `annotation-public: true`. The deploy makes the
+records match the notes once the site is published (`scripts/publish-annotations.ts`).
+_Avoid_: Margin note, cross-post
+
 **Publication record**:
 The `site.standard.publication` that every document record is of: the site itself. Site
 configuration's `standardSite`; `/.well-known/site.standard.publication` proves the site is its.

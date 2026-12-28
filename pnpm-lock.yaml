@@ -57,6 +57,9 @@ importers:
       '@chaoticgoodcomputing/astro-standard-site':
         specifier: workspace:*
         version: link:../packages/astro-standard-site
+      '@chaoticgoodcomputing/atproto-annotations':
+        specifier: workspace:*
+        version: link:../packages/atproto-annotations
       '@chaoticgoodcomputing/obsidian-markdown':
         specifier: workspace:*
         version: link:../packages/obsidian-markdown
@@ -394,6 +397,22 @@ importers:
       astro:
         specifier: ^7.3.5
         version: 7.3.5(@types/node@22.20.4)(jiti@2.7.0)(yaml@2.9.1)
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
+  packages/atproto-annotations:
+    dependencies:
+      '@atproto/lex':
+        specifier: 0.8.5
+        version: 0.8.5
+      '@chaoticgoodcomputing/astro-standard-site':
+        specifier: workspace:*
+        version: link:../astro-standard-site
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.20.4
       typescript:
         specifier: ^5.9.3
         version: 5.9.3

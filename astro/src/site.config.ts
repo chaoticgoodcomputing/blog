@@ -25,6 +25,7 @@ import type {
   SeoConfig,
   ShortcodeDictionary,
   SiteConfig,
+  MarginConfig,
   StandardSiteConfig,
   SubscribeConfig,
   TagDictionary,
@@ -336,6 +337,31 @@ export const bluesky: BlueskyConfig = {
 
 export const standardSite: StandardSiteConfig = {
   publication: "at://did:plc:s32mh6y2zypju45mbyvid4wp/site.standard.publication/3n5dzryznwc22",
+}
+
+export const margin: MarginConfig = {
+  generatorId: "https://blog.chaoticgood.computer/#annotations",
+  documentTitles: {
+    "https://cucumber.io/docs/bdd/better-gherkin/": "Writing better Gherkin",
+    "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/union": "Union types - C# reference",
+    "https://maggieappleton.com/fortune-telling": "Fortune Telling and Speculative Design",
+    "https://maggieappleton.com/planning-agents": "Planning with Agents: Divided Worlds, Boundary Objects, and Thicker Interfaces",
+    "https://martinfowler.com/articles/data-contracts.html": "Data Contracts",
+    "https://media.steampowered.com/apps/valve/Valve_Handbook_LowRes.pdf": "Valve: Handbook for New Employees",
+    "https://ohhelloana.blog/tell-the-speakers/": "Tell the speakers that you liked their talks",
+    "https://pablo.rauzy.name/dev/naur1985programming.pdf": "Programming as Theory Building",
+    "https://pantherspassionpolitics.com/wp-content/uploads/2026/06/greiner-organisational-growth.pdf": "Evolution and Revolution as Organizations Grow",
+    "https://raw.githubusercontent.com/chaoticgoodcomputing/blog/refs/heads/main/content/public/assets/utah_office_update.pdf": "A Status Update From the Utah Office",
+    "https://worrydream.com/refs/Brooks_1986_-_No_Silver_Bullet.pdf": "No Silver Bullet",
+    "https://www.ida.liu.se/~729G12/mtrl/suchman_1983.pdf": "Office Procedure as Practical Action: Models of Work and System Design",
+    "https://www.math.utoronto.ca/mccann/assignments/477/GaleShapley62.pdf": "College Admissions and the Stability of Marriage",
+    "https://www.nature.com/articles/s41587-023-01840-6.pdf": "Design of a mucin-selective protease for targeted degradation of cancer-associated mucins",
+    "https://www.nature.com/articles/s41592-022-01488-1.pdf": "ColabFold: making protein folding accessible to all",
+    "https://www.nber.org/system/files/working_papers/w7600/w7600.pdf": "The Simple Economics of Open Source",
+    "https://www.onthewing.org/user/Bonhoeffer%20-%20Theory%20of%20Stupidity.pdf": "Theory of Stupidity",
+    "https://www.seangoedecke.com/working-with-designers/": "Working with designers",
+    "https://www2.ccs.neu.edu/research/demeter/demeter-method/LawOfDemeter/general-formulation.html": "Law of Demeter (General Formulation)",
+  },
 }
 
 export const hackerNews: HackerNewsConfig = {

@@ -63,6 +63,19 @@
       ],
       "cache": false
     },
+    "publish-annotations": {
+      "//": "Makes the site's annotations on Margin match its public annotation notes (scripts/publish-annotations.ts), from the assembled vault: the deploy runs it after publishing the site, so each record links to a live page. Writes to the network, with ATPROTO_POST_KEY; `nx run site:publish-annotations --args=--dry-run` says what it would write, and needs no password. A first run of more than 100 is `--args=--backfill`.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run publish-annotations {args.args}",
+        "cwd": "{projectRoot}",
+        "args": ""
+      },
+      "dependsOn": [
+        "vault"
+      ],
+      "cache": false
+    },
     "tag-names": {
       "//": "Read-only: fails when two tags share a name, the last level of each, whatever the case (scripts/check-tag-names.ts): the feed lists a note's tags by name alone, and each nested tag's page is also at /tags/<name> (src/lib/tag-names.ts). First the private notes' stubs published (vault:precommit), then the vault assembled from them. Run by git:commit, so no such vault is committed.",
       "executor": "nx:run-commands",

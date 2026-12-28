@@ -207,6 +207,18 @@ jobs:
           publish_branch: pages
           force_orphan: true
 
+      # The public annotation notes' annotations, on Margin, as records on the site's ATProto account
+      # (astro/scripts/publish-annotations.ts), once the pages they link to are published. A deploy
+      # that changed no annotation writes nothing. A failure is reported and leaves the deploy in
+      # place: the next one makes up for it. It creates as many as there are (`--backfill`): only a note
+      # that says it is public gives any, and one already published is never created again. It deletes
+      # at most ten at once.
+      - name: Publish the annotations on Margin
+        continue-on-error: true
+        env:
+          ATPROTO_POST_KEY: ${{ secrets.ATPROTO_POST_KEY }}
+        run: pnpm nx run site:publish-annotations --args=--backfill
+
   # The pages the deploy added, removed or gave a new `lastmod`, submitted to IndexNow once the live
   # site serves the new sitemaps (.github/workflows/scripts/indexnow.mjs). Google doesn't take
   # IndexNow and reads the sitemap itself. A failure here leaves the deploy in place.

@@ -1,0 +1,32 @@
+{
+  "name": "@chaoticgoodcomputing/atproto-annotations",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Publishes annotations as records on an ATProto account (at.margin.note, which Margin shows), on any PDS, and keeps them matching what they were made from.",
+  "license": "MIT",
+  "//exports": "Source only: no build and no dist. Node strips its types for the tests and scripts.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "lexicons"
+  ],
+  "sideEffects": false,
+  "//scripts": "`lexicons:update` fetches at.margin.note again from its publisher, on the network, and `lexicons:build` generates src/lexicons from it.",
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-reporter=spec \"test/*.test.ts\"",
+    "typecheck": "tsc -p .",
+    "lexicons:update": "lex update",
+    "lexicons:build": "lex build --import-ext .ts --clear"
+  },
+  "dependencies": {
+    "@atproto/lex": "0.8.5",
+    "@chaoticgoodcomputing/astro-standard-site": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.3"
+  }
+}

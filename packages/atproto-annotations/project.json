@@ -1,0 +1,24 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "@chaoticgoodcomputing/atproto-annotations",
+  "root": "packages/atproto-annotations",
+  "sourceRoot": "packages/atproto-annotations/src",
+  "projectType": "library",
+  "tags": ["astro", "astro:lib"],
+  "targets": {
+    "test": {
+      "//": "Against a stand-in PDS on this machine, never the network. No build target: Node runs the source.",
+      "executor": "nx:run-commands",
+      "options": { "command": "pnpm run test", "cwd": "{projectRoot}" }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": { "command": "pnpm run typecheck", "cwd": "{projectRoot}" }
+    },
+    "lexicons": {
+      "//": "Run by hand, on the network: fetches Margin's lexicon again from its publisher into lexicons/, pinned by content in lexicons.json, and generates src/lexicons from it. The type check then shows what a change to it breaks.",
+      "executor": "nx:run-commands",
+      "options": { "commands": ["pnpm run lexicons:update", "pnpm run lexicons:build"], "parallel": false, "cwd": "{projectRoot}" }
+    }
+  }
+}
