@@ -86,17 +86,17 @@
   border-color: var(--callout-color);
 }
 
-.prose .annotation-comment {
+.prose .annotation-note {
   margin-top: 0.75rem;
   color: var(--dark);
   line-height: 1.6;
 }
 
-.prose .annotation-comment > :first-child {
+.prose .annotation-note > :first-child {
   margin-top: 0;
 }
 
-.prose .annotation-comment > :last-child {
+.prose .annotation-note > :last-child {
   margin-bottom: 0;
 }
 

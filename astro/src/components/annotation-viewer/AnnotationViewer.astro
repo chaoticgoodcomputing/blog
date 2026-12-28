@@ -436,7 +436,7 @@ const retrieved = new Date()
         copy.classList.remove("short")
         for (const element of copy.querySelectorAll("[id]")) element.removeAttribute("id")
         copy.querySelector(":scope > .annotation-anchor")?.remove()
-        if (copy.querySelector(":scope > .annotation-comment")) copy.querySelector(":scope > .annotation-highlight")?.remove()
+        if (copy.querySelector(":scope > .annotation-note")) copy.querySelector(":scope > .annotation-highlight")?.remove()
         const date = copy.querySelector(":scope > .annotation-date")
         if (date) copy.prepend(date)
         return copy

@@ -40,11 +40,11 @@ test("none of an annotation block's own markup shows", async ({ page }) => {
 test("an annotation shows its passage and its comment, the comment's Markdown and wikilinks rendered", async ({ page }) => {
   await page.goto(PAGE)
   const adventure = page.locator(".annotation").nth(1)
-  await expect(adventure.locator(".annotation-comment")).toContainText("The first line a new employee sees")
+  await expect(adventure.locator(".annotation-note")).toContainText("The first line a new employee sees")
 
   const smallPrint = page.locator(".annotation").nth(2)
-  await expect(smallPrint.locator(".annotation-comment .callout")).toContainText("An aside")
-  await expect(smallPrint.locator(".annotation-comment .callout em")).toHaveText("before")
+  await expect(smallPrint.locator(".annotation-note .callout")).toContainText("An aside")
+  await expect(smallPrint.locator(".annotation-note .callout em")).toHaveText("before")
 
   await adventure.getByRole("link", { name: "Flatland" }).click()
   await expectAt(page, /\/annotations\/flatland$/)
@@ -133,7 +133,7 @@ test("on a phone an annotation page reads in one column and does not scroll side
     expect(box.x).toBeCloseTo(column!.x, 0)
     expect(box.width).toBeCloseTo(column!.width, 0)
     const passage = (await annotation.locator(".annotation-highlight").boundingBox())!
-    const comment = (await annotation.locator(".annotation-comment").boundingBox())!
+    const comment = (await annotation.locator(".annotation-note").boundingBox())!
     expect(passage.y + passage.height).toBeLessThanOrEqual(comment.y)
   }
 })

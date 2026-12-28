@@ -247,7 +247,7 @@ test("an annotation is its passage, then its comment rendered as Markdown with i
   expect(card).toMatch(
     new RegExp(
       '^<article class="annotation" id="\\^adventure"><blockquote class="annotation-highlight"><p>A fearless adventure</p></blockquote>' +
-        '<div class="annotation-comment"><p>The first line a new employee sees.</p>' +
+        '<div class="annotation-note"><p>The first line a new employee sees.</p>' +
         '<p>See <a class="internal-link" href="/flatland" data-href="flatland">flatland</a>.</p></div><a class="annotation-anchor"',
     ),
   )
@@ -255,11 +255,21 @@ test("an annotation is its passage, then its comment rendered as Markdown with i
 
 test("an annotation's tags follow its comment, and its date is written last, as the site writes dates", async () => {
   expect(await render("handbook.md", { formatDate: annotationDate })).toContain(
-    '<div class="annotation-comment"><p>Read this <strong>twice</strong>.</p></div>' +
+    '<div class="annotation-note"><p>Read this <strong>twice</strong>.</p></div>' +
       '<ul class="annotation-tags"><li class="annotation-tag">#management</li><li class="annotation-tag">#flat orgs</li></ul>' +
       '<time class="annotation-date" datetime="2026-03-26T16:24:56.949Z">Mar 26, 2026</time>',
   )
   expect(await render("handbook.md")).not.toContain("<time")
+})
+
+test("nothing of an annotation has a class or id a reader mode drops", async () => {
+  // What Readability takes for no part of an article (its `unlikelyCandidates`).
+  const dropped =
+    /-ad-|ai2html|banner|breadcrumbs|combx|comment|community|cover-wrap|disqus|extra|footer|gdpr|header|legends|menu|related|remark|replies|rss|shoutbox|sidebar|skyscraper|social|sponsor|supplemental|ad-break|agegate|pagination|pager|popup|yom-remote/i
+  const html = await render("handbook.md", { formatDate: annotationDate })
+  const names = [...html.matchAll(/ (?:class|id)="([^"]*)"/g)].map(([, name]) => name!)
+  expect(names).toContain("annotation-note")
+  expect(names.filter((name) => dropped.test(name))).toEqual([])
 })
 
 test("an annotation's date is written as the site writes dates", () => {

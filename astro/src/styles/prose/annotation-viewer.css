@@ -95,7 +95,7 @@ annotation-viewer .annotation.short .annotation-highlight {
   margin: 0 0 0.5rem;
 }
 
-annotation-viewer .annotation.short .annotation-comment {
+annotation-viewer .annotation.short .annotation-note {
   max-height: 1.6em;
   overflow: hidden;
 }

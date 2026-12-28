@@ -117,7 +117,7 @@ test("a link in an annotation's card takes the whole card, without its link to i
     <p class="annotated-document">From <a href="https://ana.example/talks/">Talks</a> on ana.example</p>
     <section class="annotations"><article class="annotation" id="^a1">
       <a class="annotation-passage" href="https://ana.example/talks/#:~:text=Most"><div class="callout" data-callout="quote"><div class="callout-title">Quote</div><div class="callout-content"><p>Most times.</p></div></div></a>
-      <div class="annotation-comment"><p>My comment.</p></div>
+      <div class="annotation-note"><p>My comment.</p></div>
       <a class="annotation-anchor" href="#^a1">#</a>
     </article></section>`)
   const blocks = linkingBlocks(html, SITE).get("https://ana.example/talks/")!

@@ -65,7 +65,7 @@ test("resting the pointer on a highlight opens its annotation beside it, with it
   await expect(popover).toBeVisible()
   // The card and the reply to it, without the passage the pointer is on, and with no ids of their own.
   await expect(popover.locator(".annotation")).toHaveCount(2)
-  await expect(popover.locator(".annotation-comment").first()).toHaveText((await card(page, "cancel").locator(".annotation-comment").textContent())!)
+  await expect(popover.locator(".annotation-note").first()).toHaveText((await card(page, "cancel").locator(".annotation-note").textContent())!)
   await expect(popover.locator(".annotation-highlight, .annotation-anchor, [id]")).toHaveCount(0)
   // Each with its date at its top, as the drawer's card has it at its foot.
   const date = popover.locator(".annotation").first().locator(":scope > :first-child")
@@ -199,11 +199,11 @@ test("every card in the drawer is whole until one is selected, which then lays t
   const viewer = await opened(page, DESKTOP)
   await viewer.getByRole("button", { name: "Annotations", exact: true }).click()
   const promise = card(page, "promise")
-  const comment = promise.locator(".annotation-comment")
+  const comment = promise.locator(".annotation-note")
   for (const id of ["promise", "cancel", "minutes"]) await expect(card(page, id)).not.toHaveClass(/\bshort\b/)
   expect((await comment.boundingBox())!.height).toBeGreaterThan(100)
 
-  await card(page, "cancel").locator(".annotation-comment").click()
+  await card(page, "cancel").locator(".annotation-note").click()
   await expect(card(page, "cancel")).toHaveAttribute("data-selected")
   // Every other card is cut to two lines, one of its passage and one of its comment; its tags and
   // date are left for the whole card.
@@ -411,7 +411,7 @@ test("on a phone a highlight opens the drawer at its card, which holds the focus
 test("on a phone a card in the drawer takes the document to its passage, and the drawer stays open", async ({ page }) => {
   const viewer = await opened(page, PHONE)
   await viewer.getByRole("button", { name: "Annotations", exact: true }).click()
-  await card(page, "minutes").locator(".annotation-comment").click()
+  await card(page, "minutes").locator(".annotation-note").click()
   await expect(highlights(page, "minutes").first()).toBeInViewport()
   await expect(page.locator("section.annotations")).toBeVisible()
 })

@@ -264,7 +264,9 @@ function annotationNode(annotation: Annotation, vault: Vault, formatDate?: (date
     )
   }
   if (annotation.comment.trim()) {
-    children.push(element("annotationComment", "div", "annotation-comment", commentNodes(annotation.comment, vault)))
+    // Not classed as a comment: a reader mode takes an element that is for a page's comment section, and
+    // drops it (Mozilla's Readability, which Firefox has, by its class or id).
+    children.push(element("annotationComment", "div", "annotation-note", commentNodes(annotation.comment, vault)))
   }
   if (annotation.tags.length) {
     const tags = annotation.tags.map((tag) => element("annotationTag", "li", "annotation-tag", [text(`#${tag}`)]))
