@@ -6,7 +6,7 @@ import { expect, test } from "../site.ts"
 // private page under `ledger`. Other features' notes are listed beside them, so what is asked here
 // is asked of these.
 // The 404 page lists every post, in a carousel; these tests ask of its newest-first listing. The home
-// page lists only a few, one listing under the other (the tests at the end).
+// page and a tag page list only a few, one listing under the other (the tests at the end).
 const recent = '.post-listing[data-order="recent"]'
 const everything = "/nothing/at/all"
 
@@ -58,19 +58,19 @@ test("each post shows its title as a link to it, its date, its description and i
 })
 
 // The listing of `ledger`'s tag page holds this file's six posts and no others: the one long
-// listing whose length is this file's to say. Every list is paged five at a time.
-test("a long listing shows five posts, and five more at each press of its button", async ({ page }) => {
+// listing whose length is this file's to say. A tag page shows the three newest at first.
+test("a long listing shows its first posts, and five more at each press of its button", async ({ page }) => {
   await page.goto("/tags/ledger")
   const posts = page.locator(".post-listing .post")
-  await expect(posts.filter({ visible: true })).toHaveCount(5)
+  await expect(posts.filter({ visible: true })).toHaveCount(3)
 
   const more = page.locator(".post-listing .more")
   await expect(more).toHaveText("Show more")
   await more.click()
   await expect(posts.filter({ visible: true })).toHaveCount(6)
-  // With nothing more to show, the button goes, and the post it showed last has the focus.
+  // With nothing more to show, the button goes, and the first post it showed has the focus.
   await expect(more).toBeHidden()
-  await expect(page.getByRole("link", { name: "Ledger One" })).toBeFocused()
+  await expect(page.getByRole("link", { name: "Ledger Three" })).toBeFocused()
 })
 
 test.describe("with no script", () => {
@@ -155,10 +155,9 @@ test("the arrows step through the listings, wrapping round at either end, and th
   await expect.poll(() => inView(page)).toBe(0)
 })
 
-test("a tag page whose posts no post links to has only the newest-first listing, and no carousel buttons", async ({ page }) => {
+test("a tag page with no central essays has only the newest-first listing", async ({ page }) => {
   await page.goto("/tags/ledger")
   await expect(page.locator(".post-listing > h2")).toHaveText(["Recent Posts"])
-  await expect(page.locator(".post-listings .controls")).toHaveCount(0)
 })
 
 test("a swipe stops at the next listing however hard, and every listing is as tall as the tallest", async ({ page }) => {
@@ -207,4 +206,17 @@ test("the home page's listings show more of their posts on asking, as a tag page
   await expect(posts.filter({ visible: true })).toHaveCount(8)
   await expand(page)
   expect(await ledgerTitles(page)).toEqual(ledger)
+})
+
+// A tag page sets its listings out as the home page does, of the posts under its tag: of the
+// fixture's two central essays, Alpha alone is under `engineering`.
+test("a tag page lists its newest posts, then the core essays under its tag, with no carousel", async ({ page }) => {
+  await page.goto("/tags/engineering")
+  await expect(page.locator(".post-listing > h2")).toHaveText(["Recent Posts", "Core Essays"])
+  await expect(page.locator(`${recent} .post`).filter({ visible: true })).toHaveCount(3)
+  const central = page.locator('.post-listing[data-order="central"]')
+  await expect(central.locator(".post h3")).toHaveText(["Alpha"])
+  const [newest, core] = [(await page.locator(recent).boundingBox())!, (await central.boundingBox())!]
+  expect(core.y).toBeGreaterThanOrEqual(newest.y + newest.height)
+  await expect(page.locator(".post-listings .controls")).toHaveCount(0)
 })

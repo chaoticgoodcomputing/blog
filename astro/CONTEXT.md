@@ -513,7 +513,8 @@ _Avoid_: related content (its old name), links panel (it was two columns once), 
 **Post listing**:
 Posts in one of two orders, newest first or most central first: all of them on the home page and
 the 404 page, a tag's on its tag page. Every page has the same listings, set out one under the
-other on the home page and in a carousel elsewhere. Each is a **Paged list**.
+other on the home page and a tag page, where the most central are essays alone, and in a carousel on
+the 404 page. Each is a **Paged list**.
 _Avoid_: recent posts (its heading), feed (that is the RSS)
 
 **Paged list**:

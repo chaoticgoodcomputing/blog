@@ -20,6 +20,7 @@ import type {
   GraphConfig,
   HackerNewsConfig,
   LayoutConfig,
+  ListingPageConfig,
   ListsConfig,
   PostListingConfig,
   SeoConfig,
@@ -190,19 +191,22 @@ export const subscribe: SubscribeConfig = {
 
 export const lists: ListsConfig = { show: 5, more: 5 }
 
+// The home page's and a tag page's: one under the other, the three newest posts, then the five most
+// central essays, more on asking.
+const recentAndEssays: ListingPageConfig = {
+  layout: "stacked",
+  paging: { recent: { show: 3 } },
+  listings: { central: { title: "Core Essays", tag: "writing/essays" } },
+}
+
 export const postListing: PostListingConfig = {
   listings: [
     { order: "recent", title: "Recent Posts" },
     { order: "central", title: "Core Posts" },
   ],
   pages: {
-    // One under the other: the three newest, then the five most central essays, more on asking.
-    home: {
-      layout: "stacked",
-      paging: { recent: { show: 3 } },
-      listings: { central: { title: "Core Essays", tag: "writing/essays" } },
-    },
-    tag: { layout: "carousel" },
+    home: recentAndEssays,
+    tag: recentAndEssays,
     404: { layout: "carousel" },
   },
   mentionWeight: 3,
