@@ -288,6 +288,12 @@
   margin-bottom: 0.25rem;
 }
 
+/* The link after a widget is for a reader that has the page without its styles, and can't run the
+   widget (src/lib/widget-links.ts). */
+.prose .widget-link {
+  display: none;
+}
+
 /* Tables. A table narrower than the column is centred in it, and one wider scrolls inside itself. A
    table at the note's top level is in a wide block (src/lib/wide-tables.ts), so its column is the
    wide block's, and the wide block is what scrolls. */

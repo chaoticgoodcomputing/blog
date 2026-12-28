@@ -38,7 +38,7 @@ export function search(): AstroIntegration {
           // the title, its date, reading time and tag badges: every note has them, so each would
           // make every page a match for "min read" or a year, and a result's passage would be them.
           rootSelector: "main",
-          excludeSelectors: [".after-body", ".date-and-reading-time", ".tag-list"],
+          excludeSelectors: [".after-body", ".date-and-reading-time", ".tag-list", ".widget-link"],
         })
         if (!index) throw new Error(`Pagefind could not start: ${errors.join("; ")}`)
         try {

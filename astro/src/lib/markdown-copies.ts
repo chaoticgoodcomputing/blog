@@ -47,6 +47,8 @@ export const NOT_TEXT = [
   ".after-body",
   ".heading-anchor",
   ".new-tab",
+  // The link after a widget (./widget-links.ts).
+  ".widget-link",
   // Icons, and KaTeX's drawing of its math: the math rule below reads the TeX KaTeX keeps beside it.
   '[aria-hidden="true"]',
 ]

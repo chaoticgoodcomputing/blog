@@ -5,6 +5,7 @@ import preact from "@astrojs/preact"
 import { obsidianFeatures, obsidianResolve, obsidianSyntax } from "@chaoticgoodcomputing/obsidian-markdown"
 import { defineConfig } from "astro/config"
 import { islands } from "./src/lib/islands.ts"
+import { widgetLinks } from "./src/lib/widget-links.ts"
 import { getNoteIndex, urlOf, urlOfPath } from "./src/lib/notes.ts"
 import { tagUrl } from "./src/lib/tags.ts"
 import { getVault, SYNTAX } from "./src/lib/vault.ts"
@@ -239,6 +240,8 @@ export default defineConfig({
         // A widget that names an attachment as Quartz addressed it gets the attachment's own
         // address.
         widgetAddresses(),
+        // A widget is followed by a link to the page, for a reader that can't run it.
+        widgetLinks(),
 
         // A link to an attachment is the browser's to follow, not the client router's.
         attachmentLinks(),
