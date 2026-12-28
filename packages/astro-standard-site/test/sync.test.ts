@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { documentRecord, listRecords, parseAtUri, planSync, readDocuments, resolvePds, signIn, syncDocuments, type Post } from "../src/index.ts"
+import { basicTheme, documentRecord, listRecords, parseAtUri, planSync, readDocuments, resolvePds, signIn, syncDocuments, syncTheme, type Post } from "../src/index.ts"
 import { newTid } from "../src/pds.ts"
 import { PDS, PLC, standIn, WEB } from "./stand-in.ts"
 
@@ -65,12 +65,43 @@ test("a first sync gives each post a record, and a second writes nothing, on eit
   }
 })
 
-test("a record never holds the post's text, and loses any it had", async () => {
-  const text = { textContent: "All of it.", content: { $type: "at.markpub.markdown", text: "All of it." } }
-  const { pds, session, read } = await account({ a: "/a" }, PLC, text)
-  await syncDocuments(session, PUBLICATION, [post("/a")], { fetch: pds.fetch })
-  const [record] = await read()
-  assert.equal("textContent" in record!.value || "content" in record!.value, false)
+const PNG = { bytes: new TextEncoder().encode("hello world"), mimeType: "image/png" }
+const THEME = basicTheme({ background: "#faf8f8", foreground: "#2b2b2b", accent: "#0070CC" })
+const BUILT: Partial<Post> = {
+  coverImage: PNG,
+  content: { $type: "at.markpub.markdown", text: { $type: "at.markpub.text", markdown: "*All* of it." } },
+  textContent: "All of it.",
+  links: { $type: "example.links", refs: [{ rel: "related", uri: "https://a.example/" }] },
+  basicTheme: THEME,
+}
+
+test("what only a built site knows is written when given, and kept when not", async () => {
+  const { pds, session, read } = await account({ a: "/a" })
+  const sync = (more: Partial<Post>) => syncDocuments(session, PUBLICATION, [post("/a", more)], { fetch: pds.fetch })
+  await sync(BUILT)
+  assert.deepEqual(pds.writes, ["upload 11", "put a"])
+  const { value } = (await read())[0]!
+  assert.deepEqual(value.coverImage, { $type: "blob", ref: { $link: "bafkreifzjut3te2nhyekklss27nh3k72ysco7y32koao5eei66wof36n5e" }, mimeType: "image/png", size: 11 })
+  assert.deepEqual([value.content, value.textContent, value.links, value.basicTheme], [BUILT.content, BUILT.textContent, BUILT.links, THEME])
+  assert.equal((await sync({})).unchanged, 1)
+  assert.equal((await sync(BUILT)).unchanged, 1)
+  await sync({ ...BUILT, textContent: "More." })
+  assert.deepEqual(pds.writes, ["upload 11", "put a", "put a"])
+})
+
+test("links that are a bare list are refused, as the lexicon does", () => {
+  assert.throws(() => documentRecord(post("/a", { links: [{ rel: "related", uri: "https://a.example/" }] as never }), PUBLICATION), /no valid/)
+})
+
+test("text on an accent is whichever colour reads better, and the publication's theme alone is changed", async () => {
+  assert.deepEqual(THEME.accentForeground, THEME.background)
+  assert.equal(basicTheme({ background: "#ffffff", foreground: "#000000", accent: "#FFFF00" }).accentForeground.r, 0)
+  const own = { $type: "site.standard.publication", url: "https://writer.example", name: "Writer", preferences: { showInDiscover: true } }
+  const pds = standIn(PLC, { "site.standard.publication/3aaaaaaaaaaaa": own })
+  const session = await signIn({ did: PLC, password: pds.password, fetch: pds.fetch })
+  assert.equal(await syncTheme(session, PUBLICATION, THEME, { fetch: pds.fetch }), true)
+  assert.deepEqual(pds.store.get(PUBLICATION)!.value, { ...own, basicTheme: THEME })
+  assert.equal(await syncTheme(session, PUBLICATION, THEME, { fetch: pds.fetch }), false)
 })
 
 test("a changed post changes its record in place, and what the sync doesn't decide is kept", async () => {

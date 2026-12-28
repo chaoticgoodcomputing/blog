@@ -511,6 +511,11 @@ export interface BlueskyConfig {
 export interface StandardSiteConfig {
   /** The publication's record, `at://…`: the site itself. */
   publication: string
+  /**
+   * The colours a reader may draw a post's text in, each `#rrggbb`: the site's own, in the light
+   * scheme, since a theme holds one. A post's accent, for its links and buttons, is its first tag's colour.
+   */
+  theme: { background: string; foreground: string; accent: string }
 }
 
 /**

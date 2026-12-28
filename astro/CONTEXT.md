@@ -140,9 +140,12 @@ _Avoid_: subscribe box, share panel
 
 **Document record**:
 An announced note's `site.standard.document` on the site's ATProto account: its title, description,
-dates, tags and address, never its text. Long-form readers such as Leaflet list the note by it, and
-Bluesky draws the note's link card as an article by it. The deploy makes the records match the notes
-before it builds (`scripts/announce.ts`), and the note's page links to its own.
+dates, tags and address, and from its built page its text, as Markdown and as plain text, what it
+links to, its share card and its first tag's colour. A widget, a video or an embed is in the text as a
+link to the page. Long-form readers such as Leaflet list the note by it, and Bluesky draws the note's
+link card as an article by it. The deploy makes the records match the notes before it builds
+(`scripts/announce.ts`), so the note's page links to its own, and adds what the page says once the site
+is published (`--built`).
 _Avoid_: ATProto post, cross-post
 
 **Margin record**:

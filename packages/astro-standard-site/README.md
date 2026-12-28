@@ -1,6 +1,6 @@
 # astro-standard-site
 
-Announces an Astro site's posts on ATProto as [standard.site](https://standard.site) records. A record says what a post is and where it is published, and never holds its text. The site stays the one place a post is published. Readers such as Leaflet list the site by its records.
+Announces an Astro site's posts on ATProto as [standard.site](https://standard.site) records. A record says what a post is and where it is published, and can hold its text, cover image, links and colours. Readers such as Leaflet list the site by its records.
 
 It works with an account on any PDS. The account is named by its DID, `did:plc` or `did:web`, and its PDS is found from its DID document. Only `com.atproto.*` methods are called.
 

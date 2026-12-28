@@ -51,7 +51,7 @@
       "parallelism": false
     },
     "announce": {
-      "//": "Makes the posts' records on ATProto match the site's posts (scripts/announce.ts), from the assembled vault: the deploy runs it before the build. Writes to the network, with ATPROTO_POST_KEY; `nx run astro:announce --args=--dry-run` says what it would write, and needs no password. The first run is `--args=--backfill`.",
+      "//": "Makes the posts' records on ATProto match the site's posts (scripts/announce.ts), from the assembled vault: the deploy runs it before the build, and with `--args=--built` after publishing the site, which adds what the pages of the last build say and doesn't make one. Writes to the network, with ATPROTO_POST_KEY; `nx run astro:announce --args=--dry-run` says what it would write, and needs no password. The first run is `--args=--backfill`.",
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm run announce {args.args}",

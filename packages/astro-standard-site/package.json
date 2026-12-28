@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Announces an Astro site's posts as standard.site records on an ATProto account, on any PDS: the site stays where they are published.",
+  "description": "Announces an Astro site's posts as standard.site records on an ATProto account, on any PDS.",
   "license": "MIT",
   "//exports": "Source only: no build and no dist. Astro's Vite compiles it, and Node strips its types for the tests and scripts.",
   "exports": {

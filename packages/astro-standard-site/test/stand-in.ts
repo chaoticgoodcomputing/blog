@@ -1,6 +1,7 @@
 // A PDS on a made-up host, and the directories that lead to it, as a `fetch`. It answers
 // `com.atproto.*` alone, and anything asked of another host is an error.
 
+import { blobRef } from "../src/blobs.ts"
 import type { StoredRecord } from "../src/pds.ts"
 
 export const PDS = "https://pds.example"
@@ -19,6 +20,7 @@ export function standIn(did: string = PLC, records: Record<string, Record<string
   for (const [at, value] of Object.entries(records)) keep(`at://${did}/${at}`, value)
 
   const writes: string[] = []
+  const blobs = new Set<string>()
   const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
   const fetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -28,7 +30,8 @@ export function standIn(did: string = PLC, records: Record<string, Record<string
     if (url.origin !== PDS) throw new Error(`Asked ${url.href}`)
 
     const method = url.pathname.replace("/xrpc/", "")
-    const body = init?.body ? JSON.parse(String(init.body)) : {}
+    const upload = method === "com.atproto.repo.uploadBlob"
+    const body = init?.body && !upload ? JSON.parse(String(init.body)) : {}
     if (method === "com.atproto.repo.listRecords") {
       // Two at a time, so that a reader has to ask for the rest.
       const all = [...store.values()].filter(({ uri }) => uri.startsWith(`at://${url.searchParams.get("repo")}/${url.searchParams.get("collection")}/`))
@@ -39,6 +42,14 @@ export function standIn(did: string = PLC, records: Record<string, Record<string
       return body.password === PASSWORD ? reply({ did, accessJwt: "token" }) : reply({ error: "AuthenticationRequired" }, 401)
     }
     if (new Headers(init?.headers).get("authorization") !== "Bearer token") return reply({ error: "AuthMissing" }, 401)
+    if (upload) {
+      const blob = blobRef({ bytes: init!.body as Uint8Array, mimeType: new Headers(init!.headers).get("content-type")! })
+      blobs.add(blob.ref.$link)
+      writes.push(`upload ${blob.size}`)
+      return reply({ blob })
+    }
+    const cover = body.record?.coverImage?.ref.$link
+    if (cover && !blobs.has(cover)) return reply({ error: "BlobNotFound" }, 400)
     const uri = `at://${body.repo}/${body.collection}/${body.rkey}`
     if (method === "com.atproto.repo.createRecord") {
       if (store.has(uri)) return reply({ error: "InvalidRequest" }, 400)

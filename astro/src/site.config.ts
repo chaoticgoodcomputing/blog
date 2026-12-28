@@ -337,6 +337,9 @@ export const bluesky: BlueskyConfig = {
 
 export const standardSite: StandardSiteConfig = {
   publication: "at://did:plc:s32mh6y2zypju45mbyvid4wp/site.standard.publication/3n5dzryznwc22",
+  // What the site's page, text and links are drawn in, in the light scheme: `--light`, `--darkgray` and
+  // `--secondary` (src/styles/global.css).
+  theme: { background: "#faf8f8", foreground: "#4e4e4e", accent: "#284b63" },
 }
 
 export const margin: MarginConfig = {

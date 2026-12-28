@@ -2,6 +2,8 @@
 // difference here: it is found from the account's own DID document, and asked only what every PDS
 // answers (`com.atproto.*`).
 
+import type { BlobFile, BlobRef } from "./blobs.ts"
+
 /** An `at://` address of a record: its account's DID, its collection and its key. */
 export interface AtUri {
   did: string
@@ -62,21 +64,23 @@ export async function resolvePds(did: string, options: ResolveOptions = {}): Pro
   return pds.serviceEndpoint.replace(/\/$/, "")
 }
 
-/** Asks a PDS for `method`. */
+/** Asks a PDS for `method`, sending `body` as JSON, or `file` as it is. */
 async function xrpc<T>(
   { pds, fetch: get = fetch, accessJwt }: { pds: string; fetch?: Fetch; accessJwt?: string },
   method: string,
-  { query, body }: { query?: Record<string, string>; body?: unknown },
+  { query, body, file }: { query?: Record<string, string>; body?: unknown; file?: BlobFile },
 ): Promise<T> {
   const url = new URL(`/xrpc/${method}`, pds)
   for (const [key, value] of Object.entries(query ?? {})) url.searchParams.set(key, value)
   const response = await get(url, {
-    method: body === undefined ? "GET" : "POST",
+    method: body === undefined && !file ? "GET" : "POST",
     headers: {
       ...(body !== undefined && { "Content-Type": "application/json" }),
+      ...(file && { "Content-Type": file.mimeType }),
       ...(accessJwt !== undefined && { Authorization: `Bearer ${accessJwt}` }),
     },
     ...(body !== undefined && { body: JSON.stringify(body) }),
+    ...(file && { body: file.bytes as Uint8Array<ArrayBuffer> }),
   })
   return (await answer(response, `${method} at ${url.host}`)) as T
 }
@@ -106,6 +110,8 @@ export interface Session {
   /** Replaces the version of a record that was read, `cid`, and no other: a newer one is an error. */
   replace(collection: string, rkey: string, record: Record<string, unknown>, cid: string): Promise<StrongRef>
   delete(collection: string, rkey: string): Promise<void>
+  /** Gives the account a file, which it keeps once a record refers to it. */
+  upload(file: BlobFile): Promise<BlobRef>
 }
 
 /** Signs in to an account's own PDS with an app password. */
@@ -132,6 +138,9 @@ export async function signIn({ did, password, ...options }: { did: string; passw
     },
     async delete(collection, rkey) {
       await xrpc(signedIn, "com.atproto.repo.deleteRecord", { body: { repo: did, collection, rkey } })
+    },
+    async upload(file) {
+      return (await xrpc<{ blob: BlobRef }>(signedIn, "com.atproto.repo.uploadBlob", { file })).blob
     },
   }
 }

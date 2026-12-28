@@ -3,6 +3,7 @@
 // hand, never by a build.
 
 import { isDeepStrictEqual } from "node:util"
+import { blobRef } from "./blobs.ts"
 import { documentRecord, DOCUMENT, readDocuments, type DocumentRecord, type Post } from "./documents.ts"
 import { newTid, parseAtUri, type ResolveOptions, type Session } from "./pds.ts"
 
@@ -94,6 +95,16 @@ export async function syncDocuments(
   const plan = planSync(posts, await readDocuments(publication, options), publication, options)
   const refused = refusal(plan, posts, options)
   if (refused) throw new Error(`Nothing was written. ${refused}`)
+  // A record is refused if it refers to a file the account wasn't given first.
+  const covers = new Map(posts.map(({ path, coverImage }) => [path, coverImage]))
+  const upload = async (path: string) => {
+    const cover = covers.get(path)
+    if (!cover) return
+    const [expected, { ref }] = [blobRef(cover), await session.upload(cover)]
+    if (ref.$link !== expected.ref.$link) throw new Error(`${path}'s cover image was kept as ${ref.$link}, not ${expected.ref.$link}`)
+  }
+  for (const { path } of plan.create) await upload(path)
+  for (const { path, fields } of plan.update) if (fields.includes("coverImage")) await upload(path)
   for (const { rkey, record } of plan.create) await session.create(DOCUMENT, rkey, record)
   for (const { rkey, record, cid } of plan.update) await session.replace(DOCUMENT, rkey, record, cid)
   for (const { rkey } of plan.delete) await session.delete(DOCUMENT, rkey)
