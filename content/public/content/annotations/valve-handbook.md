@@ -1,7 +1,7 @@
 ---
 title: 'Working with Valves: Understanding the Structure of "Flat" Organizations'
 date: 2026-03-26
-updated: 2026-11-02
+updated: 2026-12-28
 tags:
   - economics/management
   - economics/strategy
@@ -9,11 +9,12 @@ tags:
   - engineering/ai
   - horticulture/seasons/systems
   - reading/papers
+  - writing/notes
 annotation-target: https://media.steampowered.com/apps/valve/Valve_Handbook_LowRes.pdf
 description: Many an engineer has heard tales of Valve's "flat" organization structure — what is fact, what is fiction, and how does it actually work? An annotated copy of the 2012 First Edition of Valve's Employee Handbook.
 annotation-public: true
 ---
-It's seems a bit out of left field to annotate a random company's employee handbook. I'm not an employee at Valve — never have been, likely never will be — but among engineers, Valve has a somewhat mythic status as a company with an unorthodox approach to management: just... *don't manage.*
+It seems a bit out of left field to annotate a random company's employee handbook. I'm not an employee at Valve — never have been, likely never will be — but among engineers, Valve has a somewhat mythic status as a company with an unorthodox approach to management: just... *don't manage.*
 
 This annotation relates specifically to [[public/content/annotations/evolutions-revolutions|Evolutions and Revolutions as Organizations Grow]], which pertains to general management structures across companies. The entire field of management research is an investigation into how best to coordinate human efforts and enterprise, and there are many solutions across that spectrum that work well. Take a look at two successful companies, and you'd certainly find differences in the structure of their org charts — sometimes subtle, sometimes not, but differences nonetheless.
 

@@ -7,6 +7,7 @@ updated: 2026-11-02
 tags:
   - economics/markets
   - reading/papers
+  - writing/notes
 annotation-target: https://www.math.utoronto.ca/mccann/assignments/477/GaleShapley62.pdf
 annotation-public: true
 annotation-pages: 2-8
