@@ -176,8 +176,7 @@ export const subscribe: SubscribeConfig = {
           icon: "mdi:leaf",
           url: "https://leaflet.pub/lish/did:plc:s32mh6y2zypju45mbyvid4wp/3n5dzryznwc22/subscribe",
         },
-        // Not offered for now: Pckt has the publication, but lists none of its posts.
-        // { label: "Pckt", icon: "mdi:notebook", url: "https://pckt.blog/@did:plc:s32mh6y2zypju45mbyvid4wp" },
+        { label: "Pckt", icon: "mdi:notebook", url: "https://pckt.blog/@did:plc:s32mh6y2zypju45mbyvid4wp" },
         {
           label: "Redthat",
           icon: "mdi:forum",
