@@ -29,13 +29,13 @@ test("the footer has the webring, whose arrows link to the sites either side", a
   await page.goto(note)
   const footer = page.getByRole("contentinfo")
   const ring = footer.locator(".webring")
-  await expect(ring).toHaveText("← Other Webs →", { useInnerText: true })
+  await expect(ring).toHaveText("← Webring →", { useInnerText: true })
   // The ring checks for these two addresses on a member's pages.
-  await expect(ring.getByRole("link", { name: "Previous site in Other Webs" })).toHaveAttribute(
+  await expect(ring.getByRole("link", { name: "Previous site in Webring" })).toHaveAttribute(
     "href",
     "https://xn--sr8hvo.ws/previous",
   )
-  await expect(ring.getByRole("link", { name: "Next site in Other Webs" })).toHaveAttribute(
+  await expect(ring.getByRole("link", { name: "Next site in Webring" })).toHaveAttribute(
     "href",
     "https://xn--sr8hvo.ws/next",
   )

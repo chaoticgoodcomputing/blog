@@ -145,7 +145,7 @@ export const footer: FooterConfig = {
   // to both `previous` and `next`.
   webring: {
     // Its own wording is "An IndieWeb Webring 🕸💍"; it checks only for the two addresses.
-    ring: { label: "Other Webs", url: "https://xn--sr8hvo.ws" },
+    ring: { label: "Webring", url: "https://xn--sr8hvo.ws" },
     previous: "https://xn--sr8hvo.ws/previous",
     next: "https://xn--sr8hvo.ws/next",
   },
