@@ -76,6 +76,16 @@
       ],
       "cache": false
     },
+    "cited-accounts": {
+      "//": "Read-only: the Bluesky accounts the notes cite, by a link to a domain that is the account's handle or under it, or to one of its posts, that speen.us doesn't follow yet, each with the paragraphs that cite it (scripts/cited-accounts.ts). Reads the live site and Bluesky's public API, and needs no password or vault; `--args=--dist` reads the last build in dist/ instead, and `--args=--json` writes JSON, not Markdown.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run cited-accounts {args.args}",
+        "cwd": "{projectRoot}",
+        "args": ""
+      },
+      "cache": false
+    },
     "tag-names": {
       "//": "Read-only: fails when two tags share a name, the last level of each, whatever the case (scripts/check-tag-names.ts): the feed lists a note's tags by name alone, and each nested tag's page is also at /tags/<name> (src/lib/tag-names.ts). First the private notes' stubs published (vault:precommit), then the vault assembled from them. Run by git:commit, so no such vault is committed.",
       "executor": "nx:run-commands",
